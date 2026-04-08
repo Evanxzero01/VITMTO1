@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vitamin-M — NgebutSNBT Matematika</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a0533;
+    --card: #26064a;
+    --accent1: #ff6b6b;
+    --accent2: #ffd93d;
+    --accent3: #6bcb77;
+    --accent4: #4d96ff;
+    --accent5: #c77dff;
+    --text: #f0e6ff;
+    --muted: #a98bc7;
+    --correct: #6bcb77;
+    --wrong: #ff6b6b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(77,150,255,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(199,125,255,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 10%, rgba(255,107,107,0.1) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; border-radius: 50%; background: white;
+    animation: twinkle var(--dur) infinite ease-in-out; opacity: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(1); }
+    50% { opacity: var(--max-op); transform: scale(1.3); }
+  }
+
+  .screen {
+    position: relative; z-index: 1; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .screen.hidden { display: none; }
+
+  /* ---- HOME ---- */
+  .home-card {
+    text-align: center; max-width: 600px; width: 100%;
+    background: rgba(38,6,74,0.8); border: 1px solid rgba(199,125,255,0.3);
+    border-radius: 28px; padding: 48px 36px;
+    box-shadow: 0 0 60px rgba(199,125,255,0.2), 0 0 120px rgba(77,150,255,0.1);
+    backdrop-filter: blur(12px);
+  }
+  .logo-badge {
+    display: inline-block; background: rgba(255,107,107,0.15);
+    border: 1px solid rgba(255,107,107,0.5); color: var(--accent1);
+    padding: 6px 18px; border-radius: 50px; font-size: 13px;
+    font-weight: 700; letter-spacing: 1px; margin-bottom: 20px;
+  }
+  .home-title {
+    font-family: 'Baloo 2', cursive; font-size: clamp(44px, 10vw, 72px);
+    font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, #c77dff 40%, #4d96ff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 8px;
+  }
+  .home-sub { color: var(--muted); font-size: 16px; margin-bottom: 28px; font-weight: 600; }
+  .vitamin-badge {
+    background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3);
+    border-radius: 16px; padding: 16px 20px; margin-bottom: 28px;
+    display: flex; align-items: center; gap: 14px; text-align: left;
+  }
+  .pill {
+    background: var(--accent1); color: white; font-family: 'Baloo 2', cursive;
+    font-weight: 800; font-size: 14px; padding: 6px 14px;
+    border-radius: 8px; white-space: nowrap; flex-shrink: 0;
+  }
+  .vitamin-badge span { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .home-meta {
+    display: flex; justify-content: center; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 32px;
+  }
+  .meta-chip {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50px; padding: 8px 16px; font-size: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .meta-chip span { color: var(--muted); }
+  .meta-chip strong { color: var(--accent2); }
+  .btn-start {
+    background: linear-gradient(135deg, #c77dff, #4d96ff);
+    color: white; border: none; border-radius: 50px;
+    padding: 16px 48px; font-size: 18px; font-weight: 900;
+    font-family: 'Baloo 2', cursive; cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 8px 25px rgba(199,125,255,0.4); margin-bottom: 16px;
+  }
+  .btn-start:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 35px rgba(199,125,255,0.55); }
+  .warning-text { font-size: 12px; color: var(--muted); }
+
+  /* ---- QUIZ ---- */
+  .quiz-wrap { max-width: 680px; width: 100%; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+  }
+  .q-counter {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50px; padding: 7px 16px; font-size: 14px; color: var(--muted);
+  }
+  .q-counter strong { color: var(--text); }
+  .streak-badge {
+    display: none; background: linear-gradient(135deg, #ffd93d, #ff6b6b);
+    color: #1a0533; font-weight: 900; font-family: 'Baloo 2', cursive;
+    padding: 6px 14px; border-radius: 50px; font-size: 14px;
+    box-shadow: 0 4px 15px rgba(255,217,61,0.4);
+  }
+  .score-pill {
+    background: rgba(255,217,61,0.15); border: 1px solid rgba(255,217,61,0.4);
+    color: var(--accent2); font-weight: 800; padding: 7px 16px;
+    border-radius: 50px; font-size: 15px;
+  }
+  .timer-wrap { display: flex; align-items: center; }
+  .timer-circle { position: relative; width: 50px; height: 50px; }
+  .timer-circle svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .timer-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 4; }
+  .timer-fg {
+    fill: none; stroke: var(--accent5); stroke-width: 4;
+    stroke-dasharray: 125.66; stroke-dashoffset: 0;
+    stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 0.3s;
+  }
+  .timer-num {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 14px; font-weight: 900; color: var(--text);
+  }
+  .progress-track {
+    height: 6px; background: rgba(255,255,255,0.08);
+    border-radius: 3px; margin-bottom: 16px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #c77dff, #4d96ff);
+    border-radius: 3px; transition: width 0.4s ease;
+  }
+  .q-card {
+    background: rgba(38,6,74,0.8); border: 1px solid rgba(199,125,255,0.25);
+    border-radius: 20px; padding: 24px 28px; margin-bottom: 14px;
+    backdrop-filter: blur(8px); box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+  }
+  .q-topic {
+    display: inline-block; background: rgba(77,150,255,0.15);
+    border: 1px solid rgba(77,150,255,0.4); color: var(--accent4);
+    font-size: 11px; font-weight: 800; letter-spacing: 1px;
+    padding: 4px 12px; border-radius: 50px; margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .q-text {
+    font-size: 16px; line-height: 1.7; font-weight: 600;
+    white-space: pre-line; color: var(--text);
+  }
+  .options-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .opt-btn {
+    width: 100%; background: rgba(38,6,74,0.6); border: 1.5px solid rgba(199,125,255,0.2);
+    border-radius: 14px; padding: 14px 18px; cursor: pointer; transition: all 0.18s;
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    color: var(--text); font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 600;
+    backdrop-filter: blur(6px);
+  }
+  .opt-btn:hover:not(:disabled) { background: rgba(199,125,255,0.12); border-color: rgba(199,125,255,0.5); transform: translateX(4px); }
+  .opt-label {
+    min-width: 30px; height: 30px; border-radius: 8px;
+    background: rgba(255,255,255,0.08); display: flex; align-items: center;
+    justify-content: center; font-weight: 900; font-size: 14px; flex-shrink: 0;
+  }
+  .opt-btn.correct { background: rgba(107,203,119,0.2) !important; border-color: var(--correct) !important; }
+  .opt-btn.correct .opt-label { background: var(--correct); color: #1a0533; }
+  .opt-btn.wrong { background: rgba(255,107,107,0.2) !important; border-color: var(--wrong) !important; }
+  .opt-btn.wrong .opt-label { background: var(--wrong); color: white; }
+  .opt-btn:disabled { cursor: default; }
+
+  .feedback-banner {
+    border-radius: 14px; padding: 14px 18px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 12px;
+    font-weight: 700; font-size: 15px;
+    animation: slideIn 0.3s ease;
+  }
+  .feedback-banner.hidden { display: none; }
+  .feedback-banner.correct-fb { background: rgba(107,203,119,0.15); border: 1px solid rgba(107,203,119,0.4); color: var(--correct); }
+  .feedback-banner.wrong-fb { background: rgba(255,107,107,0.15); border: 1px solid rgba(255,107,107,0.4); color: var(--accent1); }
+  .fb-icon { font-size: 22px; flex-shrink: 0; }
+  @keyframes slideIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+  /* ---- PEMBAHASAN PANEL ---- */
+  .pembahasan-panel {
+    background: rgba(26, 5, 51, 0.95);
+    border: 1.5px solid rgba(199,125,255,0.35);
+    border-radius: 18px; padding: 22px 24px; margin-bottom: 14px;
+    animation: slideIn 0.4s ease;
+    display: none;
+    box-shadow: 0 8px 40px rgba(199,125,255,0.15);
+  }
+  .pembahasan-panel.show { display: block; }
+  .pembahasan-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px; cursor: pointer; user-select: none;
+  }
+  .pembahasan-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #c77dff, #4d96ff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .pembahasan-title {
+    font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 800;
+    color: var(--accent5);
+  }
+  .pembahasan-subtitle { font-size: 12px; color: var(--muted); }
+  .toggle-arrow {
+    margin-left: auto; color: var(--muted); font-size: 18px;
+    transition: transform 0.3s;
+  }
+  .toggle-arrow.open { transform: rotate(180deg); }
+  
+  .why-chain { display: none; }
+  .why-chain.visible { display: block; }
+
+  .why-step {
+    display: flex; gap: 14px; margin-bottom: 14px;
+    animation: fadeStep 0.4s ease both;
+  }
+  @keyframes fadeStep { from { opacity:0; transform: translateX(-8px); } to { opacity:1; transform: none; } }
+
+  .why-num {
+    min-width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, #c77dff33, #4d96ff33);
+    border: 1px solid rgba(199,125,255,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; color: var(--accent5);
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .why-step:last-child .why-num {
+    background: linear-gradient(135deg, #ffd93d44, #ff6b6b44);
+    border-color: rgba(255,217,61,0.5); color: var(--accent2);
+  }
+  .why-content {}
+  .why-q {
+    font-size: 12px; font-weight: 800; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+  }
+  .why-a {
+    font-size: 14px; line-height: 1.65; color: var(--text); font-weight: 600;
+  }
+  .why-connector {
+    width: 2px; height: 10px; background: rgba(199,125,255,0.25);
+    margin-left: 13px; margin-bottom: 4px;
+  }
+
+  .btn-next {
+    width: 100%; background: linear-gradient(135deg, #c77dff, #4d96ff);
+    color: white; border: none; border-radius: 14px;
+    padding: 15px; font-size: 16px; font-weight: 900;
+    font-family: 'Baloo 2', cursive; cursor: pointer;
+    transition: all 0.2s; display: none;
+    box-shadow: 0 6px 20px rgba(199,125,255,0.3);
+  }
+  .btn-next.visible { display: block; }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(199,125,255,0.45); }
+
+  /* ---- RESULT ---- */
+  .result-card {
+    background: rgba(38,6,74,0.85); border: 1px solid rgba(199,125,255,0.3);
+    border-radius: 28px; padding: 44px 36px; text-align: center;
+    max-width: 520px; width: 100%;
+    box-shadow: 0 0 60px rgba(199,125,255,0.25); backdrop-filter: blur(12px);
+  }
+  .result-emoji { font-size: 64px; display: block; margin-bottom: 12px; animation: popIn 0.6s cubic-bezier(0.175,0.885,0.32,1.275); }
+  .result-title { font-family: 'Baloo 2', cursive; font-size: 36px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+  .result-sub { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+  .ring-wrap { position: relative; width: 160px; height: 160px; margin: 0 auto 28px; }
+  .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 8; }
+  .ring-fg {
+    fill: none; stroke: var(--correct); stroke-width: 8;
+    stroke-dasharray: 408; stroke-dashoffset: 408;
+    stroke-linecap: round; transition: stroke-dashoffset 1.2s ease, stroke 0.3s;
+  }
+  .ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring-pct { font-family: 'Baloo 2', cursive; font-size: 36px; font-weight: 800; }
+  .ring-label { font-size: 11px; color: var(--muted); letter-spacing: 2px; font-weight: 700; }
+  .stats-row { display: flex; gap: 16px; margin-bottom: 28px; justify-content: center; }
+  .stat-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 16px 20px; flex: 1; }
+  .stat-num { font-family: 'Baloo 2', cursive; font-size: 32px; font-weight: 800; display: block; }
+  .stat-num.green { color: var(--correct); }
+  .stat-num.red { color: var(--wrong); }
+  .stat-num.yellow { color: var(--accent2); }
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .btn-retry {
+    background: linear-gradient(135deg, #ff6b6b, #c77dff); color: white;
+    border: none; border-radius: 50px; padding: 16px 48px; font-size: 18px;
+    font-weight: 900; font-family: 'Baloo 2', cursive; cursor: pointer;
+    transition: all 0.2s; box-shadow: 0 8px 25px rgba(255,107,107,0.35);
+  }
+  .btn-retry:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(255,107,107,0.5); }
+
+  /* burst & confetti */
+  .burst { position: fixed; pointer-events: none; z-index: 999; }
+  .burst-dot {
+    position: absolute; width: 8px; height: 8px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: burstOut var(--dur3) ease-out forwards;
+  }
+  @keyframes burstOut {
+    0% { transform: translate(-50%,-50%) translate(0,0); opacity: 1; }
+    100% { transform: translate(-50%,-50%) translate(var(--tx), var(--ty)); opacity: 0; }
+  }
+  .confetti-piece {
+    position: fixed; pointer-events: none; z-index: 999;
+    animation: confettiFall var(--dur2) ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- HOME -->
+<div class="screen" id="homeScreen">
+  <div class="home-card">
+    <div class="logo-badge">⚠️ BAHAYA OBAT KERAS</div>
+    <div class="home-title">VITAMIN-M<br>NgebutSNBT</div>
+    <div class="home-sub">Bersama Mantappu Academy</div>
+    <div class="vitamin-badge">
+      <div class="pill">DOSIS 1</div>
+      <span>Pemakaian dalam dosis tinggi dapat menyebabkan JAGO MTK & LOLOS SNBT!!</span>
+    </div>
+    <div class="home-meta">
+      <div class="meta-chip">📝 <span>Soal:</span> <strong>25</strong></div>
+      <div class="meta-chip">⏱️ <span>Timer:</span> <strong>60 detik</strong></div>
+      <div class="meta-chip">🧠 <span>Topik:</span> <strong>Matematika</strong></div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">🚀 Mulai Tryout!</button>
+    <div class="warning-text">⚠️ Efek samping: jago MTK, tambah keren, bisa lolos SNBT</div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen hidden" id="quizScreen">
+  <div class="quiz-wrap">
+    <div class="topbar">
+      <div class="q-counter">Soal <strong id="qNum">1</strong> / <span id="qTotal">25</span></div>
+      <div class="streak-badge" id="streakBadge">🔥 <span id="streakNum">0</span> streak!</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="score-pill">⭐ <span id="scoreDisplay">0</span></div>
+        <div class="timer-wrap">
+          <div class="timer-circle">
+            <svg viewBox="0 0 46 46">
+              <circle class="timer-bg" cx="23" cy="23" r="20"/>
+              <circle class="timer-fg" id="timerCircle" cx="23" cy="23" r="20"/>
+            </svg>
+            <div class="timer-num" id="timerNum">60</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="q-card">
+      <div class="q-topic" id="qTopic">TOPIK</div>
+      <div class="q-text" id="qText">Pertanyaan...</div>
+    </div>
+    <div class="options-grid" id="optionsGrid"></div>
+    <div class="feedback-banner hidden" id="feedbackBanner">
+      <span class="fb-icon" id="fbIcon">🎉</span>
+      <span id="fbText"></span>
+    </div>
+
+    <!-- PEMBAHASAN PANEL -->
+    <div class="pembahasan-panel" id="pembahasanPanel">
+      <div class="pembahasan-header" onclick="togglePembahasan()">
+        <div class="pembahasan-icon">🧠</div>
+        <div>
+          <div class="pembahasan-title">Pembahasan — First Principle</div>
+          <div class="pembahasan-subtitle">10 Why berantai dari nol sampai mentok</div>
+        </div>
+        <div class="toggle-arrow" id="toggleArrow">▼</div>
+      </div>
+      <div class="why-chain" id="whyChain"></div>
+    </div>
+
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">Lanjut →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen hidden" id="resultScreen">
+  <div class="result-card">
+    <span class="result-emoji" id="resultEmoji">🏆</span>
+    <div class="result-title" id="resultTitle">Luar Biasa!</div>
+    <div class="result-sub" id="resultSub">Kamu siap SNBT!</div>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 140 140">
+        <circle class="ring-bg" cx="70" cy="70" r="65"/>
+        <circle class="ring-fg" id="ringFg" cx="70" cy="70" r="65"/>
+      </svg>
+      <div class="ring-text">
+        <span class="ring-pct" id="ringPct">0%</span>
+        <span class="ring-label">SKOR</span>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="stat-num green" id="statCorrect">0</span>
+        <div class="stat-label">✓ Benar</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num red" id="statWrong">0</span>
+        <div class="stat-label">✗ Salah</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num yellow" id="statScore">0</span>
+        <div class="stat-label">⭐ Poin</div>
+      </div>
+    </div>
+    <button class="btn-retry" onclick="retryQuiz()">🔄 Ulangi Tryout</button>
+  </div>
+</div>
+
+<script>
+const TIMER_MAX = 60;
+const CIRCUMFERENCE = 125.66;
+
+// ============================================================
+// DATA SOAL + PEMBAHASAN 10-WHY FIRST PRINCIPLE
+// ============================================================
+const questions = [
+  {
+    topic: "Aljabar Dasar",
+    text: "Nilai dari (2024² − 2022²) / (2024 + 2022) adalah …",
+    options: { A:"2", B:"4", C:"2022", D:"2023", E:"4046" },
+    answer: "A",
+    whys: [
+      { q:"Kenapa soal ini bisa diselesaikan?", a:"Karena ada pola matematika yang membuat pembilang bisa disederhanakan. Tanpa pola itu, kita harus menghitung angka raksasa dulu yang membuang waktu." },
+      { q:"Kenapa pembilang bisa disederhanakan?", a:"Karena bentuk a² − b² punya rumus khusus. Setiap selisih dua kuadrat SELALU bisa dipecah menjadi dua faktor: (a−b)(a+b). Ini rumus identitas, artinya selalu benar untuk semua angka." },
+      { q:"Kenapa a² − b² = (a−b)(a+b)?", a:"Karena kalau kamu kalikan (a−b)(a+b) secara manual, kamu dapat a² + ab − ab − b², dan dua suku tengahnya saling hapus. Hasilnya tepat a² − b². Ini bukan trik, ini konsekuensi logis dari perkalian." },
+      { q:"Kenapa dua suku tengah bisa saling hapus?", a:"Karena satu positif (+ab) dan satu negatif (−ab), nilainya sama persis tapi tandanya berlawanan. Dua hal yang sama persis tapi berlawanan arah selalu menghasilkan nol." },
+      { q:"Kenapa ini berguna untuk soal ini?", a:"Karena setelah pembilang jadi (2024−2022)(2024+2022), faktor (2024+2022) muncul di atas dan di bawah garis pecahan. Dua hal yang sama di atas dan bawah bisa saling coret menjadi 1." },
+      { q:"Kenapa bisa dicoret?", a:"Karena x/x = 1 untuk semua x yang tidak nol. Angka apapun dibagi dirinya sendiri selalu 1. Ini definisi dasar pembagian: berapa kali suatu angka ada dalam dirinya sendiri? Tepat satu kali." },
+      { q:"Kenapa hasilnya tepat 2024 − 2022?", a:"Karena setelah (2024+2022) dicoret dari atas dan bawah, yang tersisa hanya faktor pertama dari pembilang, yaitu (2024−2022). Tidak ada lagi yang tersisa di penyebut selain 1." },
+      { q:"Kenapa 2024 − 2022 = 2?", a:"Karena pengurangan adalah operasi yang menghitung selisih, yaitu seberapa jauh dua angka berpisah di garis bilangan. 2024 dan 2022 berpisah sejauh 2 langkah." },
+      { q:"Kenapa jawabannya bukan angka besar seperti 4046?", a:"Karena penyederhanaan menggunakan pemfaktoran memangkas semua bagian yang sama. Tanpa pemfaktoran, orang bisa tergoda menghitung 2024²−2022² yang hasilnya memang besar, tapi itu tidak perlu." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa dalam matematika, penyederhanaan adalah mencari apa yang sama di dua tempat berbeda lalu mengeliminasi keduanya. Dua hal identik yang berhadapan selalu bisa saling hapus. Ini prinsip yang tidak bisa dipecah lebih jauh." }
+    ]
+  },
+  {
+    topic: "Barisan & Deret",
+    text: "Diketahui rumus jumlah n suku pertama dari suatu barisan adalah Sₙ = n² + 3n. Nilai dari suku ke-5 barisan tersebut adalah …",
+    options: { A:"12", B:"15", C:"28", D:"40", E:"68" },
+    answer: "A",
+    whys: [
+      { q:"Kenapa kita butuh tahu suku ke-5?", a:"Karena yang ditanya adalah satu suku spesifik (U₅), bukan total jumlah. Sₙ memberi kita akumulasi, tapi kita ingin nilai satu elemen tunggal." },
+      { q:"Kenapa Sₙ tidak langsung memberi suku ke-n?", a:"Karena Sₙ adalah hasil penjumlahan dari suku pertama sampai suku ke-n. Kalau kamu punya total nilai 5 suku, kamu tidak langsung tahu berapa nilai suku ke-5 saja." },
+      { q:"Kenapa cara mencarinya adalah Uₙ = Sₙ − Sₙ₋₁?", a:"Karena jika kamu punya total 5 suku dan kamu kurangi total 4 suku, yang tersisa tepat adalah suku ke-5 saja. Ini seperti menimbang total berat 5 benda lalu dikurangi 4 benda, sisanya adalah berat benda ke-5." },
+      { q:"Kenapa konsep pengurangan ini valid?", a:"Karena penjumlahan bersifat komutatif dan asosiatif. S₅ = U₁+U₂+U₃+U₄+U₅ dan S₄ = U₁+U₂+U₃+U₄. Semua suku sebelum U₅ identik di keduanya, sehingga saling coret sempurna." },
+      { q:"Kenapa kita hitung S₅ dulu?", a:"Karena rumusnya sudah diberikan: Sₙ = n² + 3n. Kita tinggal masukkan n=5. Ini proses substitusi: mengganti simbol dengan angka konkret untuk mendapat nilai nyata." },
+      { q:"Kenapa S₅ = 40?", a:"Karena 5² + 3(5) = 25 + 15 = 40. Perpangkatan dulu (5²=25), lalu perkalian (3×5=15), lalu penjumlahan (25+15=40). Ini urutan operasi matematika yang sudah disepakati." },
+      { q:"Kenapa S₄ = 28?", a:"Karena 4² + 3(4) = 16 + 12 = 28. Proses yang sama: masukkan n=4 ke dalam rumus yang sama. Rumus adalah mesin yang bisa dipakai berulang dengan input berbeda." },
+      { q:"Kenapa U₅ = 40 − 28 = 12?", a:"Karena pengurangan 40−28 secara langsung mengikuti definisi: nilai suku ke-5 adalah selisih antara total 5 suku dan total 4 suku. 40−28 = 12." },
+      { q:"Kenapa jawabannya bukan S₅ itu sendiri yaitu 40?", a:"Karena soal menanyakan suku, bukan jumlah. Ini jebakan umum — orang lupa bahwa Sₙ adalah total, bukan nilai suku tunggal. Memahami perbedaan akumulasi vs nilai satuan adalah kunci." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa setiap nilai tunggal dalam suatu rangkaian bisa diisolasi dengan mengurangi akumulasinya. Ini prinsip pengurangan informasi: jika kamu tahu total dengan dan tanpa satu elemen, elemen itu = selisih keduanya." }
+    ]
+  },
+  {
+    topic: "Fungsi Kuadrat",
+    text: "Fungsi kuadrat f(x) = x² + kx + 4 diketahui selalu bernilai positif untuk setiap bilangan real x. Batas nilai k yang memenuhi adalah …",
+    options: { A:"k < −4 atau k > 4", B:"k < −2 atau k > 2", C:"−4 < k < 4", D:"−2 < k < 2", E:"k > 4" },
+    answer: "C",
+    whys: [
+      { q:"Kenapa fungsi kuadrat bisa selalu positif?", a:"Karena parabola yang menghadap ke atas (koefisien x² positif) hanya bisa selalu di atas sumbu-x jika ia tidak menyentuh atau memotong sumbu-x sama sekali. Ia melayang di atas." },
+      { q:"Kenapa parabola ini menghadap ke atas?", a:"Karena koefisien x² adalah 1, yang positif. Aturannya: koefisien x² positif → parabola terbuka ke atas (berbentuk U). Koefisien negatif → terbuka ke bawah (berbentuk ∩)." },
+      { q:"Kenapa tidak boleh menyentuh sumbu-x?", a:"Karena jika parabola menyentuh sumbu-x, di titik itu nilai fungsinya nol, bukan positif. Jika memotong sumbu-x, ada titik di mana nilainya negatif. Keduanya melanggar syarat 'selalu positif'." },
+      { q:"Kenapa titik sentuh dengan sumbu-x ditentukan oleh diskriminan?", a:"Karena diskriminan D = b²−4ac adalah bagian dari rumus akar kuadrat (abc). Diskriminan mengukur 'berapa banyak' akar real yang ada. D>0: dua akar (parabola memotong), D=0: satu akar (menyentuh), D<0: tidak ada akar real (tidak menyentuh)." },
+      { q:"Kenapa kita butuh D < 0 untuk selalu positif?", a:"Karena D<0 berarti tidak ada nilai x yang membuat f(x)=0 atau f(x)<0. Parabola sepenuhnya melayang di atas sumbu-x. Tidak ada titik potong atau sentuh sama sekali." },
+      { q:"Kenapa D = b² − 4ac untuk fungsi ini?", a:"Karena dari f(x) = x² + kx + 4, koefisiennya adalah a=1, b=k, c=4. Kita substitusikan ke rumus D: D = k² − 4(1)(4) = k² − 16. Ini hanya penggantian simbol dengan angka." },
+      { q:"Kenapa syaratnya k² − 16 < 0?", a:"Karena kita membutuhkan D < 0, dan D = k²−16. Jadi k²−16 < 0. Ini pertidaksamaan yang harus dipenuhi oleh k." },
+      { q:"Kenapa k² < 16 menjadi −4 < k < 4?", a:"Karena k² < 16 artinya 'kuadrat k lebih kecil dari 16'. Angka yang kuadratnya kurang dari 16 adalah angka yang berada di antara −4 dan 4. Di luar rentang itu, kuadratnya ≥16." },
+      { q:"Kenapa bukan k < −4 atau k > 4?", a:"Karena itu adalah kondisi kebalikannya (D > 0). Jika k > 4 atau k < −4, maka k² > 16, sehingga D > 0, yang berarti parabola memotong sumbu-x — tidak lagi selalu positif." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa sifat suatu objek ditentukan oleh kondisi batasnya. 'Selalu positif' adalah sifat, dan sifat itu hanya bisa ada jika kondisi batas (tidak ada akar) terpenuhi. Diskriminan adalah penguji kondisi batas itu." }
+    ]
+  },
+  {
+    topic: "Persamaan Garis",
+    text: "Garis g sejajar dengan garis y = −2x + 5 dan melalui titik (1, 1).\n\nBandingkan:\nP = Titik potong garis g terhadap sumbu-y\nQ = 3\n\nManakah hubungan antara P dan Q yang benar?",
+    options: { A:"P lebih besar dari Q", B:"P lebih kecil dari Q", C:"P sama dengan Q", D:"P adalah dua kali Q", E:"Tidak dapat ditentukan" },
+    answer: "C",
+    whys: [
+      { q:"Kenapa kita perlu mencari persamaan garis g dulu?", a:"Karena titik potong sumbu-y baru bisa diketahui setelah kita punya persamaan lengkap garis g. Tanpa persamaan, kita hanya punya petunjuk tapi belum punya jawabannya." },
+      { q:"Kenapa garis sejajar punya gradien yang sama?", a:"Karena gradien adalah ukuran kemiringan. Dua garis yang tidak pernah bertemu harus naik dan turun dengan laju yang persis sama. Jika kemiringannya berbeda, pada suatu titik mereka pasti berpotongan." },
+      { q:"Kenapa gradien garis g adalah −2?", a:"Karena garis y = −2x + 5 punya gradien −2 (angka di depan x). Karena g sejajar dengan garis itu, g juga harus punya gradien −2. Nilai intercept-nya bisa berbeda, tapi kemiringannya harus sama." },
+      { q:"Kenapa kita gunakan titik (1, 1) untuk mencari persamaan?", a:"Karena kita sudah tahu kemiringannya (m = −2), tapi kita belum tahu nilai konstantanya (di mana garis memotong sumbu-y). Titik yang dilalui memberikan informasi kedua yang dibutuhkan." },
+      { q:"Kenapa persamaan garis lewat satu titik bisa dicari dengan y − y₁ = m(x − x₁)?", a:"Karena rumus ini adalah definisi gradien yang dimanipulasi. Gradien = (y−y₁)/(x−x₁), dikalikan silang jadi y−y₁ = m(x−x₁). Ini cara mengubah informasi 'titik dan kemiringan' menjadi persamaan lengkap." },
+      { q:"Kenapa hasilnya y = −2x + 3?", a:"Substitusi titik (1,1) dan m=−2: y−1 = −2(x−1), lalu y−1 = −2x+2, lalu y = −2x+3. Ini hanya proses aljabar: memindahkan angka dari satu sisi ke sisi lain." },
+      { q:"Kenapa titik potong sumbu-y dicari dengan x = 0?", a:"Karena sumbu-y adalah garis vertikal di mana semua titik punya nilai x = 0. Titik potong adalah tempat garis bertemu sumbu-y, jadi nilai x di sana pasti 0." },
+      { q:"Kenapa hasilnya P = 3?", a:"Substitusi x=0 ke y = −2x+3: y = −2(0)+3 = 3. Jadi garis g memotong sumbu-y di titik (0,3), dan nilai y-nya adalah 3." },
+      { q:"Kenapa P = Q = 3?", a:"Karena kita sudah menghitung P = 3, dan soal memberikan Q = 3. Dua nilai yang dihitung dari definisi berbeda ternyata menghasilkan angka yang sama." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa garis adalah sesuatu yang ditentukan oleh DUA informasi: kemiringan (arah) dan satu titik yang dilalui (posisi). Dua informasi tersebut cukup dan perlu untuk menentukan garis secara unik." }
+    ]
+  },
+  {
+    topic: "Eksponen",
+    text: "Diberikan dua kuantitas:\nP = (−8)^(2/3)\nQ = −8^(2/3)\n\nHubungan yang tepat antara P dan Q adalah …",
+    options: { A:"P > Q", B:"Q > P", C:"P = Q", D:"P adalah dua kali Q", E:"Informasi tidak cukup untuk menentukan" },
+    answer: "A",
+    whys: [
+      { q:"Kenapa dua ekspresi ini tampak mirip tapi hasilnya berbeda?", a:"Karena posisi tanda kurung mengubah apa yang dikenai operasi eksponen. Tanda kurung di matematika bukan dekorasi — ia menentukan urutan dan cakupan operasi." },
+      { q:"Kenapa tanda kurung penting di sini?", a:"Karena (−8)^(2/3) berarti bilangan −8 secara keseluruhan yang dipangkatkan. Sedangkan −8^(2/3) berarti tanda minus berada di luar, sehingga hanya 8 yang dipangkatkan, lalu hasilnya dinegasikan." },
+      { q:"Kenapa eksponen pecahan 2/3 berarti akar pangkat tiga lalu dikuadratkan?", a:"Karena eksponen m/n berarti 'ambil akar pangkat-n, lalu pangkatkan m'. Jadi a^(m/n) = (ⁿ√a)^m. Penyebut eksponen adalah derajat akar, pembilang adalah pangkat." },
+      { q:"Kenapa P = (−8)^(2/3) = 4?", a:"Karena ³√(−8) = −2 (akar kubik dari −8 adalah −2, karena (−2)³ = −8), lalu (−2)² = 4. Akar kubik bisa berlaku untuk bilangan negatif karena pangkat tiga menjaga tanda negatif." },
+      { q:"Kenapa akar kubik bisa diterapkan ke bilangan negatif?", a:"Karena akar kubik bertanya 'angka berapa yang jika dipangkatkan tiga menghasilkan ini?' Untuk −8: angkanya adalah −2, karena (−2)³ = −8. Ini berbeda dari akar kuadrat yang tidak bisa diterapkan ke negatif." },
+      { q:"Kenapa Q = −8^(2/3) = −4?", a:"Karena tanda minus di luar: Q = −(8^(2/3)) = −(³√8)² = −(2)² = −4. Kita hanya memangkatkan 8 (positif), lalu memberikan tanda negatif di akhir." },
+      { q:"Kenapa ³√8 = 2 dan bukan −2?", a:"Karena dalam konteks ini, 8 adalah positif. Akar kubik dari bilangan positif selalu positif. ³√8 = 2 karena 2³ = 8." },
+      { q:"Kenapa (−4) ≠ 4?", a:"Karena tanda negatif berarti posisi yang berlawanan dari nol di garis bilangan. −4 ada di sebelah kiri 0, sedangkan 4 ada di sebelah kanan. Mereka berjarak 8 unit satu sama lain." },
+      { q:"Kenapa P > Q, bukan sebaliknya?", a:"Karena P = 4 dan Q = −4, dan 4 lebih besar dari −4. Di garis bilangan, 4 berada lebih ke kanan daripada −4." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa tanda kurung mendefinisikan cakupan operasi. Operasi matematika hanya berlaku pada apa yang ada dalam tanda kurung atau apa yang secara langsung terhubung. Ini adalah prinsip parsing ekspresi matematika yang tidak bisa disederhanakan lebih lanjut." }
+    ]
+  },
+  {
+    topic: "Fungsi & Akar",
+    text: "Diketahui x adalah bilangan real negatif.\n\nBandingkan:\nP = √x² + x\nQ = 0\n\nManakah hubungan yang benar?",
+    options: { A:"P lebih besar dari Q", B:"Q lebih besar dari P", C:"P sama dengan Q", D:"Tidak dapat ditentukan" },
+    answer: "C",
+    whys: [
+      { q:"Kenapa soal ini butuh hati-hati?", a:"Karena melibatkan √x² yang kelihatannya seperti x, tapi sebenarnya bukan. Ini jebakan yang sering membuat orang salah langsung menyederhanakan √x² menjadi x." },
+      { q:"Kenapa √x² bukan x?", a:"Karena akar kuadrat selalu menghasilkan nilai non-negatif (nol atau positif). Jika x negatif, maka x² positif, dan √(x²) menghasilkan nilai positif, bukan x yang negatif." },
+      { q:"Apa nama operasi yang dilakukan √x²?", a:"Ini adalah nilai mutlak. √x² = |x|. Nilai mutlak membuat semua angka menjadi positif atau nol: |−5| = 5, |5| = 5, |0| = 0." },
+      { q:"Kenapa √x² = |x| selalu berlaku?", a:"Karena akar kuadrat didefinisikan sebagai nilai non-negatif. (−3)² = 9, dan √9 = 3, bukan −3. Jadi √(x²) selalu mengembalikan 'jarak x dari nol', yang selalu ≥ 0." },
+      { q:"Kenapa untuk x negatif, |x| = −x?", a:"Karena jika x = −5 (negatif), maka |x| = 5. Untuk mengubah −5 menjadi 5, kita kalikan dengan −1: −(−5) = 5. Jadi |x| = −x ketika x < 0." },
+      { q:"Kenapa P = |x| + x?", a:"Karena P = √(x²) + x, dan √(x²) = |x|. Jadi P = |x| + x. Ini substitusi langsung dari definisi nilai mutlak." },
+      { q:"Kenapa |x| + x = 0 untuk x negatif?", a:"Karena untuk x < 0: |x| = −x. Jadi P = −x + x = 0. Dua suku yang sama persis tapi berlawanan tanda selalu menghasilkan nol." },
+      { q:"Kenapa ini berlaku untuk SEMUA x negatif?", a:"Karena argumennya tidak bergantung pada nilai spesifik x. Apapun nilai negatifnya, |x| = −x selalu berlaku, dan −x + x = 0 selalu berlaku. Ini bersifat universal." },
+      { q:"Kenapa P = Q = 0?", a:"Karena kita sudah membuktikan P = 0 untuk semua x negatif, dan Q = 0 sudah diberikan. Dua nilai yang keduanya nol pasti sama." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa akar kuadrat adalah operasi yang mengembalikan jarak dari nol, bukan nilai aslinya. Jarak selalu non-negatif. Ini definisi paling mendasar yang tidak bisa direduksi lebih jauh." }
+    ]
+  },
+  {
+    topic: "Fungsi Kuadrat",
+    text: "Diketahui suatu fungsi kuadrat f(x − 2) = x² − 4x + 5. Nilai dari f(2) adalah …",
+    options: { A:"1", B:"2", C:"3", D:"4", E:"5" },
+    answer: "E",
+    whys: [
+      { q:"Kenapa tidak bisa langsung masukkan x=2?", a:"Karena fungsinya ditulis sebagai f(x−2), bukan f(x). Kalau kita masukkan x=2 langsung, itu berarti kita menghitung f(2−2) = f(0), bukan f(2) yang diminta." },
+      { q:"Kenapa perbedaan f(x) dan f(x−2) penting?", a:"Karena input fungsi berbeda. f(x−2) berarti 'masukkan x−2 ke dalam fungsi f'. Kita perlu tahu nilai x apa yang membuat x−2 sama dengan 2, yaitu input yang kita inginkan." },
+      { q:"Kenapa kita cari x yang membuat x−2 = 2?", a:"Karena f(2) artinya input fungsi f adalah 2. Dalam f(x−2), input fungsinya adalah (x−2). Agar inputnya jadi 2, kita butuh x−2 = 2." },
+      { q:"Kenapa x−2 = 2 menghasilkan x = 4?", a:"Karena untuk mencari x, kita tambah 2 ke kedua sisi: x−2+2 = 2+2, sehingga x = 4. Ini operasi aljabar dasar: mengisolasi variabel." },
+      { q:"Kenapa setelah dapat x = 4, kita masukkan ke sisi kanan?", a:"Karena persamaan f(x−2) = x²−4x+5 berlaku untuk semua nilai x. Saat x=4, sisi kiri menjadi f(2) (yang kita cari), dan sisi kanan jadi angka konkret yang bisa dihitung." },
+      { q:"Kenapa f(2) = 4²−4(4)+5?", a:"Karena kita substitusi x=4 ke bagian kanan: (4)²−4(4)+5. Ini hanya mengganti huruf x dengan angka 4 di setiap tempat x muncul." },
+      { q:"Kenapa hasilnya 5?", a:"Karena 16 − 16 + 5 = 5. Urutan: 4² = 16, lalu 4×4 = 16, lalu 16−16+5 = 5. Ini perhitungan aritmetika langsung." },
+      { q:"Kenapa cara ini lebih mudah daripada mencari rumus f(x) terlebih dahulu?", a:"Karena substitusi langsung lebih singkat. Mencari f(x) memerlukan pergantian variabel yang lebih panjang, sementara kita hanya butuh satu nilai f(2)." },
+      { q:"Kenapa prinsip 'cocokkan input' bekerja di sini?", a:"Karena fungsi adalah mesin yang konsisten: input yang sama selalu menghasilkan output yang sama. Dengan mengidentifikasi x yang menghasilkan input yang kita mau, kita menggunakan konsistensi fungsi." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa fungsi adalah pemetaan: setiap input punya tepat satu output. Untuk menghitung output dari input tertentu, kita hanya perlu menemukan kondisi yang menghasilkan input itu, lalu substitusikan." }
+    ]
+  },
+  {
+    topic: "Barisan Aritmetika",
+    text: "Dalam suatu barisan aritmetika, diketahui jumlah suku ke-3 dan suku ke-7 adalah 24. Nilai dari suku ke-5 barisan tersebut adalah …",
+    options: { A:"8", B:"10", C:"12", D:"14", E:"16" },
+    answer: "C",
+    whys: [
+      { q:"Kenapa suku ke-3 dan ke-7 berhubungan dengan suku ke-5?", a:"Karena dalam barisan aritmetika, suku-suku yang posisinya simetris terhadap satu suku tengah memiliki hubungan khusus. Posisi 3 dan 7 sama-sama berjarak 2 dari posisi 5." },
+      { q:"Kenapa jaraknya harus sama untuk simetris?", a:"Karena barisan aritmetika bergerak dengan laju konstan. Suku ke-3 = suku ke-5 dikurangi 2 langkah, suku ke-7 = suku ke-5 ditambah 2 langkah. Mereka 'di sekitar' suku ke-5 secara simetris." },
+      { q:"Kenapa U₃ + U₇ = 2 × U₅?", a:"Karena U₃ = a+2b dan U₇ = a+6b (dengan a suku pertama, b beda). Jumlahnya = 2a+8b = 2(a+4b) = 2×U₅. Angka-angka yang 'kekurangan' dan 'kelebihan' dari pusat saling melengkapi." },
+      { q:"Kenapa a+4b adalah rumus U₅?", a:"Karena Uₙ = a+(n−1)b, sehingga U₅ = a+(5−1)b = a+4b. Ini rumus umum barisan aritmetika disubstitusi n=5." },
+      { q:"Kenapa rumus Uₙ = a+(n−1)b?", a:"Karena kita mulai dari a, lalu menambah b sebanyak (n−1) kali untuk mencapai suku ke-n. Suku ke-1 belum ditambah apapun (0 kali), suku ke-2 ditambah 1b, dan seterusnya." },
+      { q:"Kenapa 24 = 2 × U₅ langsung?", a:"Karena soal bilang U₃ + U₇ = 24, dan kita baru buktikan U₃ + U₇ = 2×U₅. Maka 24 = 2×U₅. Ini substitusi langsung." },
+      { q:"Kenapa U₅ = 12?", a:"Karena 2×U₅ = 24, maka U₅ = 24/2 = 12. Pembagian dengan 2 mengisolasi U₅." },
+      { q:"Kenapa kita tidak perlu tahu nilai a dan b secara terpisah?", a:"Karena informasi yang diberikan (U₃+U₇=24) sudah cukup untuk menentukan U₅ langsung tanpa perlu mencari komponen-komponen barisan satu per satu." },
+      { q:"Kenapa simetri ini sangat efisien?", a:"Karena prinsip simetri mempersingkat perhitungan. Alih-alih membuat dua persamaan dengan dua variabel, satu persamaan simetri langsung memberikan jawaban." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa dalam sistem yang bergerak dengan laju konstan (aritmetika), titik manapun yang simetris terhadap pusat selalu 'menyeimbangkan' satu sama lain. Ini prinsip simetri yang tidak bisa dipecah lebih jauh." }
+    ]
+  },
+  {
+    topic: "Persamaan Garis",
+    text: "Sebuah garis l melewati titik (0, −4) dan (3, 0) pada bidang Kartesius. Jika m adalah gradien dari garis l, manakah pernyataan berikut yang benar?",
+    options: { A:"m < 0", B:"m = 1", C:"0 < m < 1", D:"m > 1", E:"Garis l sejajar dengan sumbu-x" },
+    answer: "D",
+    whys: [
+      { q:"Kenapa kita perlu menghitung gradien dulu?", a:"Karena pertanyaan menanyakan nilai m dan pilihan jawabannya adalah rentang nilai m. Kita harus tahu nilai m tepatnya sebelum bisa memilih rentang yang benar." },
+      { q:"Kenapa gradien dihitung dengan (y₂−y₁)/(x₂−x₁)?", a:"Karena gradien adalah ukuran kemiringan: 'seberapa banyak y naik untuk setiap 1 satuan x bertambah'. Perubahan y dibagi perubahan x = laju perubahan." },
+      { q:"Kenapa ini disebut 'laju perubahan'?", a:"Karena garis bergerak di dua dimensi (x dan y). Gradien mengukur seberapa cepat nilai y berubah relatif terhadap perubahan x. Gradien tinggi = garis curam, gradien rendah = garis landai." },
+      { q:"Kenapa kita masukkan titik (0,−4) dan (3,0)?", a:"Karena itu adalah dua titik yang diketahui ada di garis l. Dua titik yang berbeda menentukan satu garis secara unik, dan dari dua titik itu kita bisa hitung gradien." },
+      { q:"Kenapa m = (0−(−4))/(3−0)?", a:"Karena kita masukkan ke rumus: y₁=−4, y₂=0, x₁=0, x₂=3. Perubahan y = 0−(−4) = 4. Perubahan x = 3−0 = 3. Jadi m = 4/3." },
+      { q:"Kenapa 0−(−4) = 4 dan bukan 0−4 = −4?", a:"Karena mengurangi bilangan negatif sama dengan menambah kebalikannya. 0−(−4) = 0+4 = 4. Ini aturan tanda: minus dikali minus = plus." },
+      { q:"Kenapa m = 4/3?", a:"Karena 4 dibagi 3 = 4/3 ≈ 1,33. Ini adalah gradien yang tepat dari garis yang melalui kedua titik tersebut." },
+      { q:"Kenapa 4/3 > 1?", a:"Karena 4/3 = 1 + 1/3. Pecahan ini lebih besar dari 1 karena pembilang (4) lebih besar dari penyebut (3). Jika pembilang > penyebut dalam pecahan positif, hasilnya > 1." },
+      { q:"Kenapa jawabannya m > 1 dan bukan 0 < m < 1?", a:"Karena 4/3 ≈ 1,33 jelas lebih besar dari 1. Pilihan 0 < m < 1 cocok untuk gradien yang positif tapi lebih kecil dari 45°, sedangkan garis ini lebih curam dari itu." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa gradien adalah rasio perubahan: perubahan output (y) per satu unit perubahan input (x). Ini definisi kecepatan/laju yang paling fundamental — tidak bisa diuraikan lebih jauh." }
+    ]
+  },
+  {
+    topic: "Fungsi Linear",
+    text: "Diketahui suatu fungsi f(x) = 2x − 5. Nilai dari f(3x) − 3f(x) bernilai konstan untuk setiap x bilangan real. Nilai konstan tersebut adalah …",
+    options: { A:"−10", B:"−5", C:"0", D:"5", E:"10" },
+    answer: "E",
+    whys: [
+      { q:"Kenapa hasilnya bisa konstan (tidak berubah)?", a:"Karena ada kemungkinan semua suku yang mengandung x saling menghapus satu sama lain. Ketika itu terjadi, yang tersisa hanya angka tetap tanpa x." },
+      { q:"Kenapa kita hitung f(3x) dulu?", a:"Karena f(3x) adalah f dengan input 3x. Kita masukkan 3x ke tempat x dalam f(x): f(3x) = 2(3x)−5 = 6x−5. Ini hanya substitusi." },
+      { q:"Kenapa kita hitung 3f(x)?", a:"Karena 3f(x) berarti nilai f(x) dikali 3. f(x) = 2x−5, jadi 3f(x) = 3(2x−5) = 6x−15. Kita distribusikan 3 ke semua suku dalam kurung." },
+      { q:"Kenapa 3(2x−5) = 6x−15?", a:"Karena sifat distributif: a(b+c) = ab+ac. Jadi 3×(2x) = 6x dan 3×(−5) = −15. Ini prinsip perkalian yang berlaku universal." },
+      { q:"Kenapa f(3x) − 3f(x) = (6x−5) − (6x−15)?", a:"Karena kita mengganti f(3x) dengan nilainya (6x−5) dan 3f(x) dengan nilainya (6x−15). Substitusi adalah mengganti simbol dengan nilai yang sudah diketahui." },
+      { q:"Kenapa (6x−5) − (6x−15) = 10?", a:"Karena ketika dikurangi: 6x−5−6x+15 = (6x−6x) + (−5+15) = 0 + 10 = 10. Suku-suku x saling menghapus, dan konstanta tersisa." },
+      { q:"Kenapa −(6x−15) menjadi −6x+15, bukan −6x−15?", a:"Karena tanda minus di depan kurung mengubah tanda semua suku di dalamnya: −1×(6x) = −6x dan −1×(−15) = +15. Negatif dari negatif adalah positif." },
+      { q:"Kenapa hasilnya 10 dan bukan 0?", a:"Karena −5 dan −15 tidak sama. Setelah suku x terhapus, yang tersisa adalah −5+15 = 10. Jika konstantanya sama, hasilnya nol." },
+      { q:"Kenapa nilai ini konstan untuk semua x?", a:"Karena tidak ada x yang tersisa dalam hasil akhir. Hasilnya adalah 10 untuk x=1, x=100, x=−50, atau x apapun. Ini karena bagian yang bergantung pada x (6x) terhapus sempurna." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa ekspresi aljabar yang mengandung variabel bisa kehilangan variabelnya jika suku-suku berlawanan saling menghapus. Eliminasi sempurna dari variabel menghasilkan konstanta. Ini prinsip paling dasar eliminasi." }
+    ]
+  },
+  {
+    topic: "Barisan Aritmetika",
+    text: "Tiga suku berurutan dari suatu barisan aritmetika adalah x, 12, y.\n\nBandingkan:\nP = x + y\nQ = 23\n\nManakah hubungan yang benar?",
+    options: { A:"P lebih besar dari Q", B:"Q lebih besar dari P", C:"P sama dengan Q", D:"Tidak dapat ditentukan" },
+    answer: "A",
+    whys: [
+      { q:"Kenapa kita bisa mencari x + y tanpa tahu x dan y secara terpisah?", a:"Karena ada hubungan khusus dalam barisan aritmetika yang menghubungkan tiga suku berurutan. Suku tengah menentukan jumlah suku kiri dan kanan." },
+      { q:"Kenapa suku tengah menentukan jumlah suku lainnya?", a:"Karena dalam barisan aritmetika, setiap suku adalah rata-rata dari suku sebelum dan sesudahnya. Suku tengah = (suku kiri + suku kanan) / 2." },
+      { q:"Kenapa suku tengah = rata-rata dua suku di sekitarnya?", a:"Karena beda (b) adalah konstan. Suku kiri = suku tengah − b, suku kanan = suku tengah + b. Jumlah keduanya = (suku tengah − b) + (suku tengah + b) = 2 × suku tengah. Beda saling hapus." },
+      { q:"Kenapa beda saling hapus?", a:"Karena −b dan +b adalah nilai yang sama persis tapi bertanda berlawanan. Dua hal yang sama tapi berlawanan selalu menghasilkan nol ketika dijumlahkan." },
+      { q:"Kenapa 12 = (x + y) / 2?", a:"Karena 12 adalah suku tengah dari tiga suku berurutan x, 12, y. Berdasarkan sifat di atas, suku tengah = (x+y)/2." },
+      { q:"Kenapa x + y = 2 × 12 = 24?", a:"Karena dari 12 = (x+y)/2, kita kalikan kedua sisi dengan 2: x+y = 24. Operasi kalikan kedua sisi dengan angka yang sama tidak mengubah kesetaraan." },
+      { q:"Kenapa P = 24?", a:"Karena P = x+y dan kita baru membuktikan x+y = 24. Jadi P = 24." },
+      { q:"Kenapa Q = 23 lebih kecil dari P = 24?", a:"Karena 24 > 23 di garis bilangan. 24 berada satu langkah ke kanan dari 23." },
+      { q:"Kenapa jawabannya bukan 'tidak dapat ditentukan'?", a:"Karena kita berhasil menentukan x+y = 24 tanpa perlu tahu nilai x dan y secara terpisah. Informasi yang ada (suku tengah = 12) sudah cukup." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa rata-rata dari dua nilai adalah titik tengahnya. Dan titik tengah yang diketahui cukup untuk menentukan jumlah kedua nilai tersebut. Ini definisi rata-rata yang paling fundamental." }
+    ]
+  },
+  {
+    topic: "Persamaan Garis",
+    text: "Persamaan garis l adalah 3x − 2y + 12 = 0. Garis tersebut memotong sumbu-x di titik A(p, 0) dan memotong sumbu-y di titik B(0, q).\n\nBandingkan:\nP = p\nQ = q\n\nManakah hubungan yang benar?",
+    options: { A:"P lebih besar dari Q", B:"Q lebih besar dari P", C:"P sama dengan Q", D:"Tidak dapat ditentukan" },
+    answer: "B",
+    whys: [
+      { q:"Kenapa ada dua titik potong yang berbeda?", a:"Karena sumbu-x dan sumbu-y adalah dua garis yang berbeda. Garis l memotong masing-masing sumbu di satu titik (selama garisnya tidak sejajar dengan sumbu tersebut)." },
+      { q:"Kenapa mencari titik potong sumbu-x dengan memasukkan y=0?", a:"Karena sumbu-x adalah semua titik di mana nilai y=0. Titik potong adalah tempat garis bertemu sumbu-x, sehingga y=0 di titik itu." },
+      { q:"Kenapa setelah y=0, kita dapat p = −4?", a:"Karena substitusi y=0 ke 3x−2(0)+12=0 menjadi 3x+12=0, lalu 3x=−12, lalu x=−4. Jadi titik A adalah (−4, 0) dan p=−4." },
+      { q:"Kenapa mencari titik potong sumbu-y dengan memasukkan x=0?", a:"Karena sumbu-y adalah semua titik di mana nilai x=0. Logika sama dengan sumbu-x: substitusikan koordinat yang kita tahu (x=0) untuk mencari koordinat yang tidak kita tahu (y)." },
+      { q:"Kenapa setelah x=0, kita dapat q = 6?", a:"Karena substitusi x=0 ke 3(0)−2y+12=0 menjadi −2y+12=0, lalu −2y=−12, lalu y=6. Jadi titik B adalah (0, 6) dan q=6." },
+      { q:"Kenapa p = −4 sedangkan q = 6, padahal dari garis yang sama?", a:"Karena garis memotong kedua sumbu di posisi berbeda. Tanda dan nilai titik potong bergantung pada struktur persamaan garis, bukan harus sama." },
+      { q:"Kenapa −4 < 6?", a:"Karena −4 adalah bilangan negatif dan 6 adalah bilangan positif. Semua bilangan negatif lebih kecil dari semua bilangan positif." },
+      { q:"Kenapa P < Q, bukan P > Q?", a:"Karena P = p = −4 dan Q = q = 6. Karena −4 < 6, maka P < Q, artinya Q lebih besar dari P." },
+      { q:"Kenapa kita bisa menentukan hubungannya dengan pasti?", a:"Karena kita berhasil menghitung nilai konkret p dan q dari persamaan yang diberikan. Tidak ada ketidakpastian, tidak ada variabel yang tidak bisa diselesaikan." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa mencari perpotongan dua objek (garis dengan sumbu) adalah mencari kondisi di mana keduanya berbagi satu titik. Satu objek menentukan kondisi (x=0 atau y=0), kondisi itu dimasukkan ke objek lain untuk menemukan titiknya." }
+    ]
+  },
+  {
+    topic: "Fungsi",
+    text: "Diketahui suatu fungsi memenuhi persamaan f(x) + 2f(−x) = 3x untuk setiap bilangan real x. Nilai dari f(2) adalah …",
+    options: { A:"−6", B:"−2", C:"2", D:"4", E:"6" },
+    answer: "A",
+    whys: [
+      { q:"Kenapa satu persamaan tidak cukup untuk mencari f(2)?", a:"Karena persamaan f(x)+2f(−x)=3x memiliki dua hal yang tidak diketahui secara bersamaan: f(x) dan f(−x). Untuk satu nilai x, kita punya satu persamaan dengan dua unknown." },
+      { q:"Kenapa kita perlu persamaan kedua?", a:"Karena sistem dua unknown membutuhkan dua persamaan untuk diselesaikan. Jika x=2, kita dapat satu persamaan. Kita butuh persamaan kedua yang melibatkan f(2) dan f(−2)." },
+      { q:"Bagaimana cara mendapat persamaan kedua?", a:"Dengan mengganti x dengan −x dalam persamaan asal. Jika kita masukkan x=−2 ke persamaan f(x)+2f(−x)=3x, kita mendapat f(−2)+2f(2)=−6, yang mengandung f(2) juga." },
+      { q:"Kenapa mengganti x dengan −x menghasilkan persamaan baru yang berguna?", a:"Karena persamaan asal berlaku untuk SEMUA bilangan real x. Jadi persamaan itu juga berlaku untuk x=−2. Menggunakan x=−2 memberi persamaan baru yang berbeda tapi masih valid." },
+      { q:"Kenapa dua persamaan yang berbeda ini bisa diselesaikan?", a:"Karena keduanya mengandung dua unknown yang sama (f(2) dan f(−2)), namun dengan koefisien berbeda. Sistem dua persamaan dua unknown selalu bisa diselesaikan (kecuali ada kasus khusus)." },
+      { q:"Kenapa Persamaan 1: f(2) + 2f(−2) = 6?", a:"Karena kita masukkan x=2 ke f(x)+2f(−x)=3x: f(2)+2f(−2) = 3(2) = 6." },
+      { q:"Kenapa Persamaan 2: f(−2) + 2f(2) = −6?", a:"Karena kita masukkan x=−2 ke f(x)+2f(−x)=3x: f(−2)+2f(2) = 3(−2) = −6." },
+      { q:"Kenapa kita eliminasi f(−2)?", a:"Karena kita hanya butuh f(2). Dari Persamaan 2: f(−2) = −6−2f(2). Substitusikan ke Persamaan 1 untuk menghilangkan f(−2) dan menyisakan hanya f(2)." },
+      { q:"Kenapa hasilnya f(2) = −6?", a:"Substitusi: f(2)+2(−6−2f(2))=6 → f(2)−12−4f(2)=6 → −3f(2)=18 → f(2)=−6." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa n persamaan dibutuhkan untuk menyelesaikan n unknown. Satu persamaan dua unknown tidak cukup, tapi dua persamaan dua unknown selalu bisa diselesaikan. Ini aksioma paling dasar sistem persamaan." }
+    ]
+  },
+  {
+    topic: "Barisan Geometri",
+    text: "Diberikan tiga bilangan yang membentuk barisan geometri: (x − 2), (x + 1), dan (x + 7).\n\nBerapakah banyaknya dari empat pernyataan berikut yang PASTI benar?\n(1) Rasio barisan tersebut adalah 2.\n(2) Suku pertama barisan tersebut adalah bilangan prima.\n(3) Suku keempat barisan tersebut adalah 24.\n(4) Jumlah tiga suku pertama bernilai ganjil.",
+    options: { A:"0", B:"1", C:"2", D:"3", E:"4" },
+    answer: "E",
+    whys: [
+      { q:"Kenapa kita harus mencari x dulu?", a:"Karena semua pernyataan bergantung pada nilai konkret barisan. Kita perlu tahu nilai (x−2), (x+1), dan (x+7) untuk mengecek setiap pernyataan." },
+      { q:"Kenapa barisan geometri punya syarat khusus?", a:"Karena dalam barisan geometri, rasio antara suku berurutan selalu konstan. Ini berarti U₂/U₁ = U₃/U₂, atau ekuivalennya (U₂)² = U₁×U₃." },
+      { q:"Kenapa (U₂)² = U₁×U₃?", a:"Karena kalau U₁, U₂, U₃ adalah barisan geometri dengan rasio r, maka U₂=U₁r dan U₃=U₁r². Maka (U₂)²= U₁²r² dan U₁×U₃=U₁×U₁r²=U₁²r². Keduanya sama." },
+      { q:"Kenapa persamaan (x+1)² = (x−2)(x+7) menghasilkan x=5?", a:"Ekspansi: x²+2x+1 = x²+5x−14. Coret x²: 2x+1=5x−14 → 3x=15 → x=5. Persamaan kuadrat berubah jadi linear setelah x² saling coret." },
+      { q:"Kenapa x²+5x−14 dari (x−2)(x+7)?", a:"Karena (x−2)(x+7) = x²+7x−2x−14 = x²+5x−14. Ini perkalian dua binomial dengan metode FOIL (First, Outer, Inner, Last)." },
+      { q:"Kenapa setelah x=5, barisannya adalah 3, 6, 12?", a:"Karena x−2=3, x+1=6, x+7=12. Ini hanya substitusi x=5 ke ketiga ekspresi." },
+      { q:"Kenapa 4 pernyataan semuanya benar?", a:"(1) 6/3=2 ✓. (2) 3 adalah bilangan prima ✓. (3) U₄=12×2=24 ✓. (4) 3+6+12=21 (ganjil) ✓. Semuanya dapat diverifikasi dari barisan 3,6,12." },
+      { q:"Kenapa 3 adalah bilangan prima?", a:"Karena prima adalah bilangan yang hanya bisa dibagi 1 dan dirinya sendiri. 3 hanya bisa dibagi 1 dan 3. Bukan 2, 4, 6, dll." },
+      { q:"Kenapa 21 adalah bilangan ganjil?", a:"Karena 21 tidak habis dibagi 2. Bilangan ganjil adalah bilangan yang jika dibagi 2 tersisa 1. 21 = 2×10+1." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa barisan geometri didefinisikan oleh satu sifat: rasio konstan. Sifat tunggal ini cukup untuk menentukan seluruh barisan secara unik jika tiga suku diketahui." }
+    ]
+  },
+  {
+    topic: "Sistem Persamaan",
+    text: "Diketahui sistem persamaan:\na + b = 2c\na + b + c = 45\n\nJika nilai rata-rata dari a, b, dan c dihitung, manakah pernyataan berikut yang BENAR?",
+    options: { A:"Rata-ratanya lebih besar dari nilai c.", B:"Rata-ratanya lebih kecil dari nilai c.", C:"Rata-ratanya sama dengan nilai c.", D:"Nilai c adalah dua kali rata-ratanya.", E:"Hubungan tidak dapat ditentukan." },
+    answer: "C",
+    whys: [
+      { q:"Kenapa kita perlu mencari nilai c dulu?", a:"Karena pertanyaan membandingkan rata-rata dengan c. Kita perlu tahu nilai konkret c untuk membandingkannya." },
+      { q:"Kenapa dua persamaan ini cukup untuk mencari c?", a:"Karena persamaan pertama memberi kita ekspresi untuk a+b dalam bentuk c. Substitusi ke persamaan kedua mengeliminasi a+b dan menyisakan hanya c." },
+      { q:"Kenapa a+b = 2c bisa disubstitusikan?", a:"Karena persamaan kedua mengandung (a+b) sebagai satu kesatuan. Kita tahu a+b = 2c, jadi kita ganti (a+b) dengan 2c tanpa perlu tahu nilai a dan b secara terpisah." },
+      { q:"Kenapa setelah substitusi, 3c = 45?", a:"Karena (a+b)+c = 45 menjadi 2c+c = 45, yang berarti 3c = 45." },
+      { q:"Kenapa c = 15?", a:"Karena 3c = 45 berarti c = 45/3 = 15. Pembagian 45 dengan 3 sama persis dengan 15." },
+      { q:"Kenapa rata-rata = (a+b+c)/3?", a:"Karena rata-rata adalah jumlah semua nilai dibagi banyaknya nilai. Ada 3 nilai (a, b, c), jadi rata-rata = (a+b+c)/3." },
+      { q:"Kenapa rata-rata = 45/3 = 15?", a:"Karena kita tahu a+b+c = 45 dari persamaan kedua. Jadi rata-rata = 45/3 = 15." },
+      { q:"Kenapa rata-rata sama persis dengan c?", a:"Karena rata-rata = 15 dan c = 15. Ini kebetulan yang menarik yang lahir dari hubungan a+b = 2c — karena c tepat sepertiga dari total ketiganya." },
+      { q:"Kenapa c = sepertiga dari total?", a:"Karena a+b+c = 45 dan a+b = 2c, maka 2c+c = 45, sehingga 3c = 45. Ini berarti c = 45/3, tepat sepertiga total. Aturan pembagian rata-rata dan aturan a+b=2c berkonspirasi menghasilkan kesetaraan." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa rata-rata adalah representasi satu nilai yang mewakili seluruh kelompok. Ketika satu anggota kebetulan sama dengan rata-ratanya, ia adalah nilai yang 'pas di tengah' — tidak menarik ke atas maupun ke bawah." }
+    ]
+  },
+  {
+    topic: "Persamaan Garis",
+    text: "Diberikan sebuah garis lurus l dengan persamaan 2x − y = 4. Perhatikan pernyataan-pernyataan berikut:\n(1) Garis l memotong sumbu-x di titik (2, 0).\n(2) Garis l memiliki gradien positif.\n(3) Garis l saling tegak lurus dengan garis x + 2y = 5.\n(4) Garis l tidak pernah melewati kuadran II.\n\nBerapakah banyaknya pernyataan yang BENAR?",
+    options: { A:"0", B:"1", C:"2", D:"3", E:"4" },
+    answer: "E",
+    whys: [
+      { q:"Kenapa kita ubah ke bentuk y = mx + b dulu?", a:"Karena bentuk y=mx+b langsung menampilkan gradien (m) dan intercept (b). Ini memudahkan verifikasi setiap pernyataan." },
+      { q:"Kenapa 2x−y=4 menjadi y=2x−4?", a:"Karena kita pindahkan y ke kiri dan konstanta ke kanan: 2x−4=y, atau y=2x−4. Operasi aljabar: tambah y dan kurangi 4 dari kedua sisi." },
+      { q:"Kenapa titik potong sumbu-x di (2,0)?", a:"Karena pada sumbu-x, y=0. Masukkan y=0: 2x−0=4 → x=2. Jadi titiknya (2,0). Pernyataan (1) BENAR." },
+      { q:"Kenapa gradiennya positif?", a:"Karena y=2x−4 memiliki koefisien x adalah +2. Gradien positif berarti setiap x bertambah 1, y juga bertambah. Pernyataan (2) BENAR." },
+      { q:"Kenapa dua garis tegak lurus jika m₁×m₂ = −1?", a:"Karena tegak lurus berarti sudut antara keduanya 90°. Secara matematis, dua garis tegak lurus jika dan hanya jika perkalian gradiennya adalah −1." },
+      { q:"Kenapa gradien x+2y=5 adalah −1/2?", a:"Karena x+2y=5 → 2y=−x+5 → y=−x/2+5/2. Koefisien x adalah −1/2, itulah gradiennya." },
+      { q:"Kenapa 2 × (−1/2) = −1 membuktikan tegak lurus?", a:"Karena m₁×m₂ = 2×(−1/2) = −1. Syarat tegak lurus terpenuhi. Pernyataan (3) BENAR." },
+      { q:"Kenapa garis y=2x−4 tidak pernah di kuadran II?", a:"Kuadran II: x negatif, y positif. Untuk x negatif (misal x=−1): y=2(−1)−4=−6 (negatif). Garis ini tidak pernah menghasilkan y positif saat x negatif. Pernyataan (4) BENAR." },
+      { q:"Kenapa semua 4 pernyataan benar?", a:"Karena setiap klaim dapat diverifikasi secara matematis dan semuanya konsisten dengan persamaan y=2x−4. Tidak ada kontradiksi." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa satu persamaan garis mengandung semua informasi tentang garis itu: posisi, kemiringan, kuadran yang dilalui, dan hubungannya dengan garis lain. Satu persamaan = satu objek yang lengkap." }
+    ]
+  },
+  {
+    topic: "Fungsi Invers",
+    text: "Diketahui fungsi rasional f(x) = (ax + 1) / (2 − x) dengan x ≠ 2. Jika fungsi inversnya memenuhi f⁻¹(3) = 1, maka nilai dari a adalah …",
+    options: { A:"1", B:"2", C:"3", D:"4", E:"5" },
+    answer: "B",
+    whys: [
+      { q:"Kenapa kita tidak perlu mencari rumus f⁻¹ dulu?", a:"Karena ada jalan pintas: sifat fungsi invers. Jika f⁻¹(3) = 1, maka kebalikannya f(1) = 3. Ini jauh lebih cepat dari mencari rumus invers." },
+      { q:"Kenapa f⁻¹(3) = 1 ekuivalen dengan f(1) = 3?", a:"Karena fungsi invers membalik input dan output. Jika f mengubah 1 menjadi 3, maka f⁻¹ mengubah 3 menjadi 1. Keduanya adalah pernyataan yang sama dari dua arah berbeda." },
+      { q:"Kenapa fungsi invers 'membalik' input-output?", a:"Karena definisi invers: f⁻¹ adalah fungsi yang 'membatalkan' efek f. Jika f(a)=b, maka f⁻¹(b)=a. Invers artinya proses yang berlawanan arah." },
+      { q:"Kenapa f(1) = 3 bisa langsung memberi nilai a?", a:"Karena f(x) = (ax+1)/(2−x) dan kita masukkan x=1: f(1) = (a×1+1)/(2−1) = (a+1)/1 = a+1. Maka a+1 = 3." },
+      { q:"Kenapa f(1) = (a+1)/1?", a:"Karena penyebut 2−1=1, sehingga pecahannya menjadi (a+1)/1. Pembagi 1 tidak mengubah nilai: apapun/1 = apapun itu sendiri." },
+      { q:"Kenapa a+1 = 3 menghasilkan a = 2?", a:"Karena untuk mengisolasi a, kita kurangi 1 dari kedua sisi: a+1−1 = 3−1, sehingga a = 2." },
+      { q:"Kenapa cara ini lebih efisien dari mencari f⁻¹ lengkap?", a:"Karena mencari rumus invers memerlukan manipulasi aljabar panjang. Tapi karena kita hanya butuh satu nilai a, cukup gunakan sifat f(1)=3 tanpa perlu rumus invers penuh." },
+      { q:"Kenapa x≠2 disebutkan dalam soal?", a:"Karena saat x=2, penyebut 2−x=0, yang membuat fungsi tidak terdefinisi. Pembagian dengan nol tidak ada nilainya dalam matematika real." },
+      { q:"Kenapa pembagian dengan nol tidak terdefinisi?", a:"Karena pembagian a/b ditanya 'berapa kali b harus ditambah untuk mencapai a?' Tidak ada angka yang bisa dikalikan 0 untuk menghasilkan nilai non-nol. Pertanyaan tidak punya jawaban." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa fungsi dan inversnya adalah dua sisi dari satu hubungan yang sama. Mereka hanya berbeda arah. Prinsip ini tidak bisa dipecah: jika f mengirim a ke b, maka secara definisi f⁻¹ mengirim b ke a." }
+    ]
+  },
+  {
+    topic: "Fungsi Kuadrat",
+    text: "Titik puncak dari kurva parabola y = 4 − x² dan kedua titik potong parabola terhadap sumbu-x membentuk sebuah segitiga.\n\nBandingkan:\nP = Luas segitiga yang terbentuk (satuan luas)\nQ = 10\n\nManakah hubungan yang benar?",
+    options: { A:"P lebih besar dari Q", B:"P lebih kecil dari Q", C:"P sama dengan Q", D:"P adalah dua kali Q", E:"Tidak dapat ditentukan" },
+    answer: "B",
+    whys: [
+      { q:"Kenapa kita perlu tahu titik puncak dan titik potong sumbu-x?", a:"Karena tiga titik ini membentuk segitiga. Titik puncak adalah satu sudut, dan dua titik potong sumbu-x adalah dua sudut lainnya. Kita perlu koordinat ketiganya untuk menghitung luas." },
+      { q:"Kenapa titik puncak parabola y=4−x² ada di (0,4)?", a:"Karena y=4−x² bisa ditulis y=−x²+4. Ini parabola terbuka ke bawah (a=−1<0). Puncak ada di x=−b/2a=0, dan y=4−0=4. Jadi puncaknya (0,4)." },
+      { q:"Kenapa titik potong sumbu-x ditemukan dengan y=0?", a:"Karena sumbu-x adalah y=0. Titik potong ada di mana parabola bertemu sumbu-x, yaitu di mana y=0." },
+      { q:"Kenapa titik potongnya di x=±2?", a:"Karena 0=4−x² → x²=4 → x=±2. Dua titik potong: (−2,0) dan (2,0). Tanda ± muncul karena kuadrat suatu bilangan dan negatifnya menghasilkan nilai yang sama." },
+      { q:"Kenapa alas segitiga = 4 dan tinggi = 4?", a:"Karena alas = jarak antara (−2,0) dan (2,0) = 2−(−2)=4. Tinggi = jarak vertikal dari alas (sumbu-x, y=0) ke puncak (y=4) = 4." },
+      { q:"Kenapa luas segitiga = ½ × alas × tinggi?", a:"Karena rumus luas segitiga adalah setengah dari luas persegi panjang yang menampungnya. Persegi panjang alas×tinggi, segitiga = setengahnya." },
+      { q:"Kenapa P = ½ × 4 × 4 = 8?", a:"Karena kita masukkan alas=4 dan tinggi=4 ke rumus: ½×4×4 = 8." },
+      { q:"Kenapa P < Q, yaitu 8 < 10?", a:"Karena P=8 dan Q=10. Di garis bilangan, 8 berada di sebelah kiri 10." },
+      { q:"Kenapa jawabannya 'P lebih kecil dari Q' dan bukan 'P sama dengan Q'?", a:"Karena ada perbedaan 2 satuan (10−8=2). Meski dekat, 8≠10. Soal seperti ini sering menjebak jika kita tidak menghitung dengan teliti." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa objek geometri (segitiga) dibentuk oleh titik-titik yang dapat ditemukan dari persamaan aljabar. Aljabar dan geometri adalah dua bahasa yang mendeskripsikan objek yang sama." }
+    ]
+  },
+  {
+    topic: "Fungsi Kuadrat",
+    text: "Diberikan grafik fungsi kuadrat y = −x² + 2x + 8. Perhatikan pernyataan-pernyataan berikut:\n(1) Grafik memotong sumbu-x di dua titik yang berbeda tanda.\n(2) Titik puncak parabola berada di kuadran I.\n(3) Grafik memotong sumbu-y di titik (0, 8).\n(4) Nilai maksimum fungsi tersebut adalah 8.\n\nBerapakah yang PASTI bernilai benar?",
+    options: { A:"0", B:"1", C:"2", D:"3", E:"4" },
+    answer: "D",
+    whys: [
+      { q:"Kenapa kita perlu cek setiap pernyataan satu per satu?", a:"Karena dalam soal 'berapakah yang benar', setiap pernyataan berdiri sendiri. Salah satu bisa benar sementara yang lain salah. Tidak ada jalan pintas selain cek satu per satu." },
+      { q:"Kenapa titik potong sumbu-x ditemukan dengan y=0?", a:"Karena sumbu-x adalah garis y=0. Kita cari x yang memenuhi 0=−x²+2x+8, atau x²−2x−8=0, yang difaktorkan menjadi (x−4)(x+2)=0, menghasilkan x=4 dan x=−2." },
+      { q:"Kenapa pernyataan (1) benar?", a:"Karena x=4 (positif) dan x=−2 (negatif). Dua titik potong dengan tanda berbeda (satu di kanan nol, satu di kiri nol). Pernyataan (1) BENAR." },
+      { q:"Kenapa puncak parabola di (1,9) bukan (1,8)?", a:"Karena xp = −b/2a = −2/(2×−1) = 1, dan yp = −(1)²+2(1)+8 = −1+2+8 = 9. Nilai puncak adalah 9, bukan 8." },
+      { q:"Kenapa pernyataan (2) benar?", a:"Karena puncak ada di (1,9). Kuadran I adalah daerah x>0 dan y>0. Koordinat (1,9): x=1>0 dan y=9>0. Berarti di Kuadran I. Pernyataan (2) BENAR." },
+      { q:"Kenapa titik potong sumbu-y di (0,8)?", a:"Karena pada sumbu-y, x=0. Masukkan x=0: y=−0+0+8=8. Titiknya adalah (0,8). Pernyataan (3) BENAR." },
+      { q:"Kenapa nilai maksimum adalah 9, bukan 8?", a:"Karena nilai maksimum adalah nilai y terbesar, yaitu ordinat titik puncak. Puncaknya di (1,9), jadi nilai maksimum = 9. Pernyataan (4) SALAH." },
+      { q:"Kenapa (0,8) adalah titik potong sumbu-y tapi bukan nilai maksimum?", a:"Karena titik potong sumbu-y hanya titik di mana x=0, bukan titik tertinggi. Untuk parabola terbuka ke bawah, titik tertinggi (puncak) umumnya bukan di sumbu-y kecuali puncaknya tepat di x=0." },
+      { q:"Kenapa jawabannya 3 pernyataan benar?", a:"Karena (1), (2), dan (3) terbukti benar, dan (4) terbukti salah. Total: 3 benar." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa nilai maksimum fungsi kuadrat ada di titik puncak, bukan di titik potong sumbu. Puncak adalah di mana 'perubahan berhenti': dari naik jadi turun. Ini prinsip paling dasar optimalitas." }
+    ]
+  },
+  {
+    topic: "Barisan & Fungsi Eksponen",
+    text: "Diketahui fungsi eksponensial f(x) = 2ˣ. Jika aₙ adalah suatu barisan aritmetika dengan suku pertama 1 dan beda 2, maka barisan baru bₙ = f(aₙ) merupakan barisan …",
+    options: { A:"Geometri dengan rasio 2", B:"Geometri dengan rasio 4", C:"Aritmetika dengan beda 2", D:"Aritmetika dengan beda 4", E:"Bukan aritmetika maupun geometri" },
+    answer: "B",
+    whys: [
+      { q:"Kenapa barisan aritmetika bisa menghasilkan barisan geometri setelah diproses fungsi eksponen?", a:"Karena fungsi eksponen mengubah sifat penjumlahan menjadi perkalian. Penambahan konstan pada input eksponen = perkalian konstan pada output-nya." },
+      { q:"Kenapa aₙ = 2n−1?", a:"Karena aₙ = a+(n−1)b = 1+(n−1)×2 = 1+2n−2 = 2n−1. Ini rumus umum barisan aritmetika dengan a=1 dan b=2." },
+      { q:"Kenapa bₙ = 2^(2n−1)?", a:"Karena bₙ = f(aₙ) = 2^(aₙ) = 2^(2n−1). Kita substitusikan rumus aₙ ke dalam f(x)=2ˣ." },
+      { q:"Kenapa rasio barisan geometri = bₙ₊₁/bₙ?", a:"Karena rasio dalam barisan geometri adalah perbandingan suku berurutan. Jika rasionya konstan untuk semua n, maka itu adalah barisan geometri." },
+      { q:"Kenapa bₙ₊₁/bₙ = 4?", a:"Karena bₙ₊₁ = 2^(2(n+1)−1) = 2^(2n+1) dan bₙ = 2^(2n−1). Maka bₙ₊₁/bₙ = 2^(2n+1)/2^(2n−1) = 2^((2n+1)−(2n−1)) = 2^2 = 4." },
+      { q:"Kenapa 2^(2n+1) / 2^(2n-1) = 2²?", a:"Karena aturan eksponen: aˣ/aʸ = a^(x−y). Jadi 2^(2n+1)/2^(2n-1) = 2^((2n+1)−(2n−1)) = 2^(2) = 4." },
+      { q:"Kenapa rasionya 4, bukan 2?", a:"Karena setiap langkah maju dalam barisan aritmetika (bertambah 2), eksponen bertambah 2. Dan 2² = 4, bukan 2. Jika bedanya 1, rasionya 2; karena bedanya 2, rasionya 2²=4." },
+      { q:"Kenapa ini geometri, bukan aritmetika?", a:"Karena rasio antar suku konstan (selalu 4), bukan beda. Barisan: 2^1=2, 2^3=8, 2^5=32... Setiap suku dikali 4, tidak ditambah angka yang sama." },
+      { q:"Kenapa fungsi eksponen mengubah penambahan menjadi perkalian?", a:"Karena 2^(a+b) = 2^a × 2^b. Menambahkan eksponen sama dengan mengalikan hasilnya. Ini sifat fundamental eksponen yang tidak bisa diubah." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa eksponen adalah operasi yang mengkonversi penjumlahan di level eksponen menjadi perkalian di level nilai. aˣ⁺ʸ = aˣ × aʸ. Ini aksioma eksponen yang paling dasar dan tidak bisa diuraikan lebih jauh." }
+    ]
+  },
+  {
+    topic: "Statistika",
+    text: "Rata-rata dari tiga buah bilangan a, b, dan c adalah 12. Jika dua bilangan tambahan d dan e ditambahkan, rata-rata kelima bilangan menjadi 15.\n\nBandingkan:\nP = Rata-rata dari d dan e\nQ = 20\n\nManakah hubungan yang benar?",
+    options: { A:"P lebih besar dari Q", B:"P lebih kecil dari Q", C:"P sama dengan Q", D:"Informasi tidak cukup untuk memutuskan" },
+    answer: "B",
+    whys: [
+      { q:"Kenapa kita tidak perlu tahu nilai a, b, c, d, e secara terpisah?", a:"Karena yang kita butuhkan hanya jumlah d+e, bukan nilai individualnya. Rata-rata d dan e = (d+e)/2, dan jumlahnya bisa dicari dari informasi yang ada." },
+      { q:"Kenapa rata-rata 12 berarti a+b+c = 36?", a:"Karena rata-rata = jumlah / banyaknya. Jika rata-rata 3 bilangan = 12, maka jumlahnya = 12×3 = 36. Ini kebalikan dari mencari rata-rata." },
+      { q:"Kenapa rata-rata kelima bilangan 15 berarti a+b+c+d+e = 75?", a:"Karena ada 5 bilangan dengan rata-rata 15. Jumlah total = 15×5 = 75." },
+      { q:"Kenapa d+e = 75 − 36 = 39?", a:"Karena a+b+c+d+e = 75 dan a+b+c = 36. Substitusi: 36+(d+e) = 75, sehingga d+e = 75−36 = 39." },
+      { q:"Kenapa rata-rata d dan e = 39/2 = 19,5?", a:"Karena rata-rata dua bilangan = jumlah keduanya dibagi 2 = 39/2 = 19,5." },
+      { q:"Kenapa P = 19,5 lebih kecil dari Q = 20?", a:"Karena 19,5 < 20. Di garis bilangan, 19,5 berada setengah langkah di kiri 20." },
+      { q:"Kenapa hasilnya bukan 20?", a:"Karena kalkulasi menghasilkan tepat 19,5. Jika d+e = 40, maka rata-ratanya 20. Tapi d+e = 39, bukan 40, menghasilkan rata-rata 19,5." },
+      { q:"Kenapa d+e = 39 dan bukan 40?", a:"Karena 75−36 = 39. 75 dan 36 adalah dua nilai yang sudah dihitung tepat dari informasi soal." },
+      { q:"Kenapa jawabannya bukan 'tidak dapat ditentukan'?", a:"Karena kita berhasil menghitung nilai P = 19,5 secara pasti. Informasi yang diberikan sudah cukup untuk menentukan jumlah d+e, dan dari sana rata-ratanya." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa rata-rata dan jumlah saling bisa dikonversi: jumlah = rata-rata × banyaknya, rata-rata = jumlah / banyaknya. Ini definisi paling fundamental rata-rata yang tidak bisa disederhanakan lebih jauh." }
+    ]
+  },
+  {
+    topic: "Komposisi Fungsi",
+    text: "Diberikan dua buah fungsi, yaitu f(x) = 2x − 1 dan g(x) = (x + 3) / (x − 1) untuk x ≠ 1. Jika diketahui (g ∘ f)(k) = 2, maka nilai k yang memenuhi adalah …",
+    options: { A:"1", B:"2", C:"3", D:"4", E:"5" },
+    answer: "C",
+    whys: [
+      { q:"Apa arti (g ∘ f)(k) = 2?", a:"Ini berarti kita masukkan k ke f dulu, lalu hasilnya dimasukkan ke g, dan output akhirnya adalah 2. Komposisi fungsi adalah proses berantai: output satu fungsi menjadi input fungsi berikutnya." },
+      { q:"Kenapa kita selesaikan dari luar ke dalam?", a:"Karena kita tahu output akhirnya (2). Lebih mudah bekerja mundur: g(f(k)) = 2 → pertama cari f(k), baru cari k." },
+      { q:"Kenapa g(f(k)) = 2 berarti kita selesaikan g(...) = 2 dulu?", a:"Karena kita harus tahu apa yang menjadi input g. Mari kita sebut input g sebagai t. Maka g(t) = 2, dan setelah t ditemukan, kita tahu f(k) = t." },
+      { q:"Kenapa g(t) = 2 menghasilkan t = 5?", a:"Karena (t+3)/(t−1) = 2 → t+3 = 2(t−1) = 2t−2 → t+3 = 2t−2 → 3+2 = 2t−t → t = 5." },
+      { q:"Kenapa t+3 = 2(t−1) setelah kalikan silang?", a:"Karena (t+3)/(t−1) = 2/1, dan kalikan silang berarti pembilang kiri × penyebut kanan = pembilang kanan × penyebut kiri: (t+3)(1) = 2(t−1)." },
+      { q:"Kenapa f(k) = 5?", a:"Karena t = f(k) = 5. Nilai yang masuk ke g adalah 5, dan itu adalah output dari f dengan input k." },
+      { q:"Kenapa 2k−1 = 5 menghasilkan k = 3?", a:"Karena f(k) = 2k−1 = 5 → 2k = 6 → k = 3." },
+      { q:"Kenapa ini cara yang lebih efisien dari mencari rumus (g∘f)(x) lengkap?", a:"Karena mencari rumus komposisi penuh memerlukan substitusi panjang. Tapi karena kita hanya butuh satu nilai k, bekerja mundur dari output jauh lebih singkat." },
+      { q:"Kenapa komposisi fungsi tidak komutatif (g∘f ≠ f∘g)?", a:"Karena urutan proses berbeda. (g∘f): masuk ke f dulu, lalu g. (f∘g): masuk ke g dulu, lalu f. Mengubah urutan proses biasanya mengubah hasilnya, seperti mandi lalu berpakaian vs berpakaian lalu mandi." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa proses yang berantai dapat diselesaikan mundur jika output akhirnya diketahui. Untuk setiap langkah, output satu proses = input proses sebelumnya. Ini prinsip penelusuran balik (backtracking) yang paling dasar." }
+    ]
+  },
+  {
+    topic: "Sistem Persamaan",
+    text: "Diketahui dua bilangan real x dan y memenuhi persamaan x² + y² = 25 dan x − y = 1.\n\nBandingkan:\nP = x · y\nQ = 12\n\nManakah hubungan yang benar?",
+    options: { A:"P lebih besar dari Q", B:"Q lebih besar dari P", C:"P sama dengan Q", D:"P adalah negatif dari Q", E:"Tidak dapat ditentukan" },
+    answer: "C",
+    whys: [
+      { q:"Kenapa kita tidak perlu mencari nilai x dan y secara terpisah?", a:"Karena yang ditanya hanya x×y. Ada cara langsung mencari xy tanpa mencari x dan y sendiri, menggunakan identitas aljabar yang menghubungkan x²+y², (x−y)², dan xy." },
+      { q:"Kenapa kita gunakan (x−y)²?", a:"Karena kita punya nilai x−y=1, dan mengkuadratkannya menghasilkan ekspresi yang mengandung x²+y² dan xy. Ini jembatan antara informasi yang kita tahu dan yang kita cari." },
+      { q:"Kenapa (x−y)² = x² − 2xy + y²?", a:"Karena (x−y)² = (x−y)(x−y) = x²−xy−xy+y² = x²−2xy+y². Ini perkalian dua binomial yang sama menggunakan sifat distributif." },
+      { q:"Kenapa kita susun ulang menjadi (x²+y²) − 2xy = (x−y)²?", a:"Karena dengan memisahkan x²+y², kita bisa mengganti bagian itu dengan nilai yang sudah diketahui (25). Menyusun ulang persamaan adalah teknik untuk menampilkan bagian yang diketahui." },
+      { q:"Kenapa substitusi menghasilkan 25 − 2xy = 1?", a:"Karena x²+y²=25 dan (x−y)²=1²=1. Substitusi keduanya: 25−2xy=1." },
+      { q:"Kenapa 2xy = 24?", a:"Karena 25−2xy=1 → 2xy = 25−1 = 24." },
+      { q:"Kenapa xy = 12?", a:"Karena 2xy=24 → xy = 24/2 = 12." },
+      { q:"Kenapa P = Q = 12?", a:"Karena P = x×y = 12 dan Q = 12. Keduanya 12." },
+      { q:"Kenapa cara ini lebih cerdas dari mencari x dan y terpisah?", a:"Karena mencari x dan y terpisah memerlukan persamaan kuadrat dan menghasilkan dua pasang solusi. Cara identitas langsung memberikan xy=12 dalam tiga langkah tanpa ambiguitas." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa identitas aljabar adalah persamaan yang selalu benar untuk semua nilai variabel. Identitas ini bisa digunakan sebagai jembatan antara ekspresi yang berbeda. Ini prinsip transformasi yang tidak bisa dipecah lebih jauh." }
+    ]
+  },
+  {
+    topic: "Barisan Aritmetika & Geometri",
+    text: "Tiga bilangan a, b, dan c membentuk suatu barisan aritmetika dengan beda 2. Jika barisan diubah menjadi a, b, (c + 4), maka ketiga bilangan tersebut membentuk barisan geometri. Nilai dari a adalah …",
+    options: { A:"1", B:"2", C:"3", D:"4", E:"5" },
+    answer: "A",
+    whys: [
+      { q:"Kenapa kita ekspresikan b dan c dalam a?", a:"Karena hanya ada satu unknown yang dicari (a). Dengan mengekspresikan b dan c menggunakan a dan beda barisan, kita menyederhanakan masalah menjadi satu variabel." },
+      { q:"Kenapa b = a+2 dan c = a+4?", a:"Karena ini barisan aritmetika dengan beda 2. Setiap suku bertambah 2 dari suku sebelumnya: b = a+2, c = b+2 = a+4." },
+      { q:"Kenapa barisan baru a, (a+2), (a+8)?", a:"Karena barisan baru adalah a, b, (c+4) = a, (a+2), (a+4+4) = a, (a+2), (a+8). Kita substitusikan nilai-nilai yang sudah kita cari." },
+      { q:"Kenapa barisan geometri punya syarat (U₂)² = U₁×U₃?", a:"Karena rasio antar suku harus konstan: U₂/U₁ = U₃/U₂, yang setelah kalikan silang menjadi (U₂)² = U₁×U₃. Ini kondisi yang harus dipenuhi semua barisan geometri." },
+      { q:"Kenapa (a+2)² = a×(a+8)?", a:"Karena kita masukkan U₁=a, U₂=a+2, U₃=a+8 ke syarat geometri: (a+2)² = a(a+8)." },
+      { q:"Kenapa a²+4a+4 = a²+8a setelah ekspansi?", a:"Karena (a+2)² = a²+4a+4 dan a(a+8) = a²+8a. Ini perkalian polinomial menggunakan sifat distributif." },
+      { q:"Kenapa kita bisa coret a² dari kedua sisi?", a:"Karena a² muncul di kedua sisi dengan koefisien yang sama (+1). Mengurangi a² dari kedua sisi tidak mengubah kesetaraan." },
+      { q:"Kenapa 4a+4 = 8a menghasilkan a = 1?", a:"Karena 4 = 8a−4a = 4a, sehingga a = 4/4 = 1." },
+      { q:"Kenapa a=1 menghasilkan barisan geometri yang valid?", a:"Karena dengan a=1: barisannya adalah 1, 3, 9. Rasio = 3/1 = 9/3 = 3 (konstan). Ini memang barisan geometri dengan rasio 3." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa dua jenis barisan berbeda (aritmetika dan geometri) memiliki sifat yang berbeda dan bisa ada dalam satu soal sebagai dua kondisi yang harus dipenuhi secara bersamaan. Titik pertemuan keduanya adalah nilai yang dicari." }
+    ]
+  },
+  {
+    topic: "Fungsi Rekursif",
+    text: "Sebuah fungsi dirumuskan sebagai f(x + 1) = (1 − f(x)) / (1 + f(x)) untuk setiap bilangan bulat x. Jika diketahui f(1) = 2, maka nilai dari f(2025) adalah …",
+    options: { A:"−1/3", B:"1", C:"4/3", D:"2", E:"2025" },
+    answer: "D",
+    whys: [
+      { q:"Kenapa kita tidak langsung substitusi x=2025?", a:"Karena fungsi ini adalah rekursif: untuk mencari f(2025), kita butuh f(2024), dan untuk f(2024) kita butuh f(2023), dan seterusnya hingga f(1). Itu terlalu panjang." },
+      { q:"Kenapa kita cari beberapa suku pertama dulu?", a:"Karena fungsi rekursif seringkali memiliki pola berulang (periodik). Dengan menghitung beberapa suku awal, kita bisa menemukan polanya tanpa menghitung ribuan suku." },
+      { q:"Kenapa f(2) = −1/3?", a:"Karena f(2) = f(1+1) = (1−f(1))/(1+f(1)) = (1−2)/(1+2) = (−1)/3 = −1/3." },
+      { q:"Kenapa f(3) = 2?", a:"Karena f(3) = (1−f(2))/(1+f(2)) = (1−(−1/3))/(1+(−1/3)) = (1+1/3)/(1−1/3) = (4/3)/(2/3) = 2." },
+      { q:"Kenapa (4/3)/(2/3) = 2?", a:"Karena pembagian pecahan: (4/3)÷(2/3) = (4/3)×(3/2) = 4/2 = 2. Membagi dengan pecahan sama dengan mengalikan dengan kebalikannya." },
+      { q:"Kenapa f(3) = f(1) = 2 membuktikan pola periodik?", a:"Karena nilai yang sama muncul lagi. Jika f(3) = f(1) = 2, dan aturan rekursif tidak berubah, maka f(4) = f(2), f(5) = f(3) = f(1), dst. Pola berulang setiap 2 langkah." },
+      { q:"Kenapa periodnya 2?", a:"Karena setelah 2 langkah, nilai fungsi kembali ke nilai awal. f(1)=2, f(2)=−1/3, f(3)=2, f(4)=−1/3... Periodenya adalah 2." },
+      { q:"Kenapa f(x) = 2 untuk x ganjil dan f(x) = −1/3 untuk x genap?", a:"Karena f(1)=2 (ganjil), f(2)=−1/3 (genap), f(3)=2 (ganjil), f(4)=−1/3 (genap). Pola ini terbukti dan akan terus berlanjut." },
+      { q:"Kenapa 2025 adalah ganjil?", a:"Karena 2025 = 2×1012+1. Bilangan yang jika dibagi 2 tersisa 1 adalah bilangan ganjil." },
+      { q:"Apa prinsip paling dasar yang tidak bisa dipecah lagi?", a:"Bahwa sistem yang berulang memiliki periode. Jika suatu fungsi rekursif menghasilkan nilai yang sama setelah beberapa langkah, seluruh perilakunya bisa diprediksi dari pola periodik itu. Ini prinsip periodiksitas yang tidak bisa diuraikan lebih jauh." }
+    ]
+  }
+];
+
+// ============================================================
+// QUIZ LOGIC
+// ============================================================
+let currentQ = 0, score = 0, correctCount = 0, wrongCount = 0;
+let streak = 0, maxStreak = 0;
+let timerInterval = null, timeLeft = TIMER_MAX, answered = false;
+let pembahasanOpen = false;
+
+function generateStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = Math.random() * 3 + 1;
+    const dur = (Math.random() * 4 + 2).toFixed(1);
+    const delay = (Math.random() * 5).toFixed(1);
+    const maxOp = (Math.random() * 0.5 + 0.2).toFixed(2);
+    star.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${dur}s;--max-op:${maxOp};animation-delay:${delay}s`;
+    container.appendChild(star);
+  }
+}
+
+function startQuiz() {
+  currentQ = 0; score = 0; correctCount = 0; wrongCount = 0; streak = 0; maxStreak = 0;
+  document.getElementById('homeScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  document.getElementById('qTotal').textContent = questions.length;
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  pembahasanOpen = false;
+  const q = questions[currentQ];
+  document.getElementById('qNum').textContent = currentQ + 1;
+  document.getElementById('qTopic').textContent = q.topic;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('progressFill').style.width = `${(currentQ / questions.length) * 100}%`;
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  ['A','B','C','D','E'].forEach(key => {
+    if (!q.options[key]) return;
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.setAttribute('data-opt', key);
+    btn.innerHTML = `<div class="opt-label">${key}</div><span>${q.options[key]}</span>`;
+    btn.onclick = () => selectAnswer(key, btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('feedbackBanner').className = 'feedback-banner hidden';
+  document.getElementById('btnNext').className = 'btn-next';
+  document.getElementById('pembahasanPanel').classList.remove('show');
+  document.getElementById('whyChain').classList.remove('visible');
+  document.getElementById('toggleArrow').classList.remove('open');
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = TIMER_MAX;
+  updateTimer();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimer();
+    if (timeLeft <= 0) { clearInterval(timerInterval); if (!answered) timeUp(); }
+  }, 1000);
+}
+
+function updateTimer() {
+  document.getElementById('timerNum').textContent = timeLeft;
+  const offset = CIRCUMFERENCE - (timeLeft / TIMER_MAX) * CIRCUMFERENCE;
+  const circle = document.getElementById('timerCircle');
+  circle.style.strokeDashoffset = offset;
+  if (timeLeft <= 10) circle.style.stroke = '#ff6b6b';
+  else if (timeLeft <= 30) circle.style.stroke = '#ffd93d';
+  else circle.style.stroke = '#c77dff';
+}
+
+function timeUp() {
+  answered = true;
+  streak = 0;
+  updateStreak();
+  showFeedback(false, `⏰ Waktu habis! Jawaban: ${questions[currentQ].answer}`);
+  revealAnswer(questions[currentQ].answer, null);
+  showPembahasan();
+  document.getElementById('btnNext').className = 'btn-next visible';
+}
+
+function selectAnswer(key, btn) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const correct = questions[currentQ].answer;
+  const isCorrect = key === correct;
+
+  if (isCorrect) {
+    const timeBonus = Math.ceil(timeLeft / 6);
+    const pts = 100 + timeBonus;
+    score += pts;
+    correctCount++;
+    streak++;
+    if (streak > maxStreak) maxStreak = streak;
+    btn.classList.add('correct');
+    showFeedback(true, `✓ Benar! +${pts} poin${timeBonus > 0 ? ` (${timeBonus} bonus waktu)` : ''}`);
+    spawnBurst(btn);
+    updateStreak();
+  } else {
+    wrongCount++;
+    streak = 0;
+    updateStreak();
+    btn.classList.add('wrong');
+    showFeedback(false, `✗ Salah! Jawaban yang benar: ${correct}`);
+    revealAnswer(correct, btn);
+  }
+
+  showPembahasan();
+  document.getElementById('btnNext').className = 'btn-next visible';
+}
+
+function showPembahasan() {
+  const panel = document.getElementById('pembahasanPanel');
+  panel.classList.add('show');
+  buildWhyChain();
+}
+
+function togglePembahasan() {
+  pembahasanOpen = !pembahasanOpen;
+  const chain = document.getElementById('whyChain');
+  const arrow = document.getElementById('toggleArrow');
+  if (pembahasanOpen) {
+    chain.classList.add('visible');
+    arrow.classList.add('open');
+  } else {
+    chain.classList.remove('visible');
+    arrow.classList.remove('open');
+  }
+}
+
+function buildWhyChain() {
+  const q = questions[currentQ];
+  const container = document.getElementById('whyChain');
+  container.innerHTML = '';
+  q.whys.forEach((w, i) => {
+    if (i > 0) {
+      const conn = document.createElement('div');
+      conn.className = 'why-connector';
+      container.appendChild(conn);
+    }
+    const step = document.createElement('div');
+    step.className = 'why-step';
+    step.style.animationDelay = `${i * 0.05}s`;
+    step.innerHTML = `
+      <div class="why-num">${i + 1}</div>
+      <div class="why-content">
+        <div class="why-q">Why ${i + 1}: ${w.q}</div>
+        <div class="why-a">${w.a}</div>
+      </div>
+    `;
+    container.appendChild(step);
+  });
+}
+
+function revealAnswer(correctKey, wrongBtn) {
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    if (b.getAttribute('data-opt') === correctKey) b.classList.add('correct');
+    b.disabled = true;
+  });
+}
+
+function showFeedback(isCorrect, msg) {
+  const banner = document.getElementById('feedbackBanner');
+  banner.className = `feedback-banner ${isCorrect ? 'correct-fb' : 'wrong-fb'}`;
+  document.getElementById('fbIcon').textContent = isCorrect ? '🎉' : '💡';
+  document.getElementById('fbText').textContent = msg;
+}
+
+function updateStreak() {
+  const badge = document.getElementById('streakBadge');
+  if (streak >= 3) {
+    document.getElementById('streakNum').textContent = streak;
+    badge.style.display = 'block';
+    badge.style.animation = 'none';
+    badge.offsetHeight;
+    badge.style.animation = 'popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275)';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function spawnBurst(btn) {
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const colors = ['#ffd93d','#6bcb77','#4d96ff','#ff6b6b','#c77dff'];
+  const burst = document.createElement('div');
+  burst.className = 'burst';
+  burst.style.cssText = `left:${cx}px;top:${cy}px;`;
+  for (let i = 0; i < 12; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'burst-dot';
+    const angle = (i / 12) * Math.PI * 2;
+    const dist = 50 + Math.random() * 40;
+    const tx = Math.cos(angle) * dist;
+    const ty = Math.sin(angle) * dist;
+    const dur = (0.5 + Math.random() * 0.3).toFixed(2);
+    dot.style.cssText = `background:${colors[i%colors.length]};--tx:${tx}px;--ty:${ty}px;--dur3:${dur}s;`;
+    burst.appendChild(dot);
+  }
+  document.body.appendChild(burst);
+  setTimeout(() => burst.remove(), 800);
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) showResult();
+  else loadQuestion();
+}
+
+function showResult() {
+  clearInterval(timerInterval);
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+  document.getElementById('streakBadge').style.display = 'none';
+
+  const pct = Math.round((correctCount / questions.length) * 100);
+  let emoji = '😢', title = 'Coba Lagi!', sub = 'Pelajari kembali materinya ya!';
+  if (pct >= 90) { emoji = '🏆'; title = 'Luar Biasa!'; sub = 'Kamu siap SNBT! Mantappu!'; }
+  else if (pct >= 75) { emoji = '🎉'; title = 'Bagus Sekali!'; sub = 'Hampir perfect! Terus gas!'; }
+  else if (pct >= 60) { emoji = '😊'; title = 'Lumayan Nih!'; sub = 'Terus latihan, kamu bisa lebih baik!'; }
+  else if (pct >= 40) { emoji = '🤔'; title = 'Perlu Latihan Lagi'; sub = 'Review materi MTK-nya ya!'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSub').textContent = sub;
+  document.getElementById('statCorrect').textContent = correctCount;
+  document.getElementById('statWrong').textContent = wrongCount;
+  document.getElementById('statScore').textContent = score;
+  document.getElementById('ringPct').textContent = '0%';
+
+  setTimeout(() => {
+    document.getElementById('ringPct').textContent = pct + '%';
+    const circumference = 408;
+    const offset = circumference - (pct / 100) * circumference;
+    const ring = document.getElementById('ringFg');
+    ring.style.strokeDashoffset = offset;
+    ring.style.stroke = pct >= 75 ? '#6bcb77' : pct >= 50 ? '#ffd93d' : '#ff6b6b';
+  }, 300);
+
+  if (pct >= 70) spawnConfetti();
+}
+
+function spawnConfetti() {
+  const colors = ['#ffd93d','#ff6b6b','#6bcb77','#4d96ff','#c77dff','#ffffff'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      const size = Math.random() * 10 + 6;
+      const dur = (Math.random() * 2 + 2).toFixed(1);
+      const delay = (Math.random() * 1.5).toFixed(1);
+      piece.style.cssText = `left:${Math.random()*100}%;top:-20px;width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'2px'};--dur2:${dur}s;animation-delay:${delay}s;transform:rotate(${Math.random()*360}deg);`;
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), (parseFloat(dur)+parseFloat(delay)+0.5)*1000);
+    }, i * 30);
+  }
+}
+
+function retryQuiz() {
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('homeScreen').classList.remove('hidden');
+}
+
+generateStars();
+</script>
+</body>
+</html>
